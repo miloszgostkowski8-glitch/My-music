@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101b;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:22px 0}
+h1{font-size:35px;margin:0;color:#b9a2ff}
+header p{color:#aaa}
+nav{display:flex;gap:10px;margin-bottom:20px}
+button{border:0;border-radius:12px;padding:13px;background:#8063df;color:white;font-weight:bold;cursor:pointer}
+nav button{flex:1}
+.panel{background:#1d1c2c;padding:18px;border-radius:18px;margin-bottom:15px}
+input{width:100%;padding:14px;margin:7px 0;background:#29283b;border:1px solid #49445f;border-radius:10px;color:white;font-size:15px}
+.action{width:100%;margin-top:8px}
+.song{background:#29283b;padding:14px;border-radius:12px;margin:10px 0}
+.song small{display:block;color:#aaa;margin:6px 0}
+.song a{color:#c3afff}
+.song button{margin:5px 5px 0 0}
+.hidden{display:none}
+.muted{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>♫ MY MUSIC</h1>
+<p>Twoja muzyka. Twoja biblioteka.</p>
+</header>
+
+<nav>
+<button onclick="show('library')">Biblioteka</button>
+<button onclick="show('search')">Szukaj</button>
+</nav>
+
+<section id="library">
+<div class="panel">
+<h2>＋ Dodaj piosenkę</h2>
+<input id="url" placeholder="Wklej link YouTube lub Spotify">
+<button class="action" onclick="recognize()">Rozpoznaj z linku</button>
+<p class="muted" id="status"></p>
+<input id="title" placeholder="Tytuł piosenki">
+<input id="artist" placeholder="Wykonawca">
+<button class="action" onclick="addSong()">Dodaj do biblioteki</button>
+</div>
+
+<div class="panel">
+<h2>Moje piosenki</h2>
+<input id="filter" placeholder="Szukaj w bibliotece..." oninput="render()">
+<div id="songs"></div>
+</div>
+</section>
+
+<section id="search" class="hidden">
+<div class="panel">
+<h2>⌕ Szukaj muzyki</h2>
+<input id="query" placeholder="Tytuł lub wykonawca">
+<button class="action" onclick="searchMusic('youtube')">Szukaj na YouTube</button>
+<button class="action" onclick="searchMusic('spotify')">Szukaj na Spotify</button>
+<p class="muted">Wybierz utwór w serwisie, skopiuj jego link i wklej w zakładce Biblioteka.</p>
+</div>
+</section>
+
+<script>
+let songs=JSON.parse(localStorage.getItem('mymusic')||'[]');
+
+function save(){
+ localStorage.setItem('mymusic',JSON.stringify(songs));
+ render();
+}
+
+function show(tab){
+ document.getElementById('library').classList.toggle('hidden',tab!=='library');
+ document.getElementById('search').classList.toggle('hidden',tab!=='search');
+}
+
+async function recognize(){
+ const url=document.getElementById('url').value.trim();
+ const status=document.getElementById('status');
+ status.textContent='Próbuję rozpoznać utwór...';
+ if(!url.startsWith('http')){
+  status.textContent='Wklej prawidłowy link.';
+  return;
+ }
+ try{
+  let endpoint='';
+  if(url.includes('youtube.com')||url.includes('youtu.be')){
+   endpoint='https://www.youtube.com/oembed?url='+encodeURIComponent(url)+'&format=json';
+  }else if(url.includes('spotify.com')){
+   endpoint='https://open.spotify.com/oembed?url='+encodeURIComponent(url);
+  }else{
+   throw new Error('Nieobsługiwany serwis. Użyj YouTube lub Spotify.');
+  }
+  const response=await fetch(endpoint);
+  if(!response.ok) throw new Error('Nie udało się odczytać danych z linku.');
+  const data=await response.json();
+  document.getElementById('title').value=data.title||'';
+  document.getElementById('artist').value=data.author_name||'';
+  status.textContent='Dane uzupełnione! Sprawdź je przed dodaniem.';
+ }catch(e){
+  status.textContent=e.message+' Możesz wpisać dane ręcznie.';
+ }
+}
+
+function addSong(){
+ const title=document.getElementById('title').value.trim();
+ const artist=document.getElementById('artist').value.trim();
+ const url=document.getElementById('url').value.trim();
+ if(!title){alert('Wpisz tytuł piosenki.');return;}
+ if(url&&!/^https?:\/\//i.test(url)){alert('Nieprawidłowy link.');return;}
+ songs.push({title,artist,url});
+ save();
+ document.getElementById('title').value='';
+ document.getElementById('artist').value='';
+ document.getElementById('url').value='';
+ document.getElementById('status').textContent='';
+}
+
+function removeSong(index){
+ songs.splice(index,1);
+ save();
+}
+
+function render(){
+ const filter=document.getElementById('filter').value.toLowerCase();
+ const list=document.getElementById('songs');
+ list.innerHTML='';
+ songs.forEach((s,i)=>{
+  if(!(s.title+' '+s.artist).toLowerCase().includes(filter))return;
+  const div=document.createElement('div');
+  div.className='song';
+  const name=document.createElement('strong');
+  name.textContent=s.title;
+  const author=document.createElement('small');
+  author.textContent=s.artist||'Nie podano wykonawcy';
+  div.append(name,author);
+  if(s.url){
+   const a=document.createElement('a');
+   a.href=s.url;
+   a.target='_blank';
+   a.rel='noopener noreferrer';
+   a.textContent='Otwórz piosenkę';
+   div.append(a);
+  }
+  const del=document.createElement('button');
+  del.textContent='Usuń';
+  del.onclick=()=>removeSong(i);
+  div.append(del);
+  list.append(div);
+ });
+ if(!list.children.length)list.textContent='Brak piosenek.';
+}
+
+function searchMusic(service){
+ const q=document.getElementById('query').value.trim();
+ if(!q)return alert('Wpisz tytuł lub wykonawcę.');
+ const base=service==='youtube'
+ ?'https://www.youtube.com/results?search_query='
+ :'https://open.spotify.com/search/';
+ window.open(base+encodeURIComponent(q),'_blank');
+}
+render();
+</script>
+</body>
+</html>
