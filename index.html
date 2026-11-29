@@ -2,111 +2,226 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#160d25">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160d25" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MY MUSIC">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>MY MUSIC</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#100b20,#21103b,#100b20);color:white;min-height:100vh;padding:20px}
+
+:root{
+ --bg1:#100b20;
+ --bg2:#21103b;
+ --panel:#ffffff0d;
+ --border:#ffffff20;
+ --accent:#a855f7;
+ --accent2:#d946ef;
+ --text:#fff;
+ --muted:#aaa;
+ --input:#171126;
+}
+
+body{
+ margin:0;
+ padding:20px;
+ min-height:100vh;
+ padding-bottom:calc(25px + env(safe-area-inset-bottom));
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,var(--bg1),var(--bg2),var(--bg1));
+ color:var(--text);
+ transition:background .3s;
+}
+
 .container{max-width:850px;margin:auto}
 header{text-align:center;padding:20px 0}
-.logo{font-size:38px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#c084fc,#f0abfc);-webkit-background-clip:text;color:transparent}
-.subtitle{color:#aaa;margin-top:8px}
+.logo{
+ font-size:38px;font-weight:900;letter-spacing:4px;
+ background:linear-gradient(90deg,var(--accent),var(--accent2));
+ -webkit-background-clip:text;color:transparent;
+}
+.subtitle{color:var(--muted);margin-top:8px}
 h2{font-size:19px;margin-top:25px}
-.panel{background:#ffffff0d;border:1px solid #ffffff18;border-radius:18px;padding:18px;margin:15px 0}
-input{width:100%;padding:14px;border-radius:11px;border:1px solid #ffffff25;background:#171126;color:white;font-size:15px;margin:6px 0;outline:none}
-button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(100deg,#9333ea,#c026d3);color:white;font-weight:bold;cursor:pointer;margin:4px 2px}
+
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:18px;padding:18px;margin:15px 0;
+}
+
+input{
+ width:100%;padding:14px;border-radius:11px;
+ border:1px solid var(--border);
+ background:var(--input);color:white;
+ font-size:15px;margin:6px 0;outline:none;
+}
+
+button{
+ border:0;border-radius:11px;padding:12px 16px;
+ background:linear-gradient(100deg,var(--accent),var(--accent2));
+ color:white;font-weight:bold;cursor:pointer;margin:4px 2px;
+}
 button:active{transform:scale(.97)}
 .secondary{background:#ffffff18}
 .danger{background:#9f294c}
 .small{padding:9px 12px;font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
+.row>*{flex:1;min-width:0}
+
 .stats{display:flex;gap:10px}
-.stat{flex:1;text-align:center;padding:15px 5px;background:#ffffff0d;border-radius:14px}
-.stat strong{display:block;font-size:24px;color:#d8a4ff}
-.stat span{font-size:12px;color:#aaa}
-.song{background:#ffffff0c;border:1px solid #ffffff15;border-radius:15px;padding:14px;margin:10px 0}
+.stat{
+ flex:1;text-align:center;padding:15px 5px;
+ background:var(--panel);border-radius:14px;
+}
+.stat strong{display:block;font-size:24px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+
+.song{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:14px;margin:10px 0;
+}
 .song-title{font-weight:bold;font-size:16px;overflow-wrap:anywhere}
-.song-artist{color:#aaa;font-size:13px;margin-top:5px}
+.song-artist{color:var(--muted);font-size:13px;margin-top:5px}
 .song-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .song-actions button{flex:1;min-width:85px}
-.favorite{background:#653b88}
-.active-filter{background:#d946ef}
-#player{background:linear-gradient(145deg,#30134b,#171126);border:1px solid #a855f755;border-radius:18px;padding:16px;margin:15px 0}
+.favorite{background:var(--accent)}
+.active-filter{background:var(--accent2)!important}
+
+#player{
+ background:linear-gradient(145deg,var(--bg2),var(--input));
+ border:1px solid var(--accent);
+ border-radius:18px;padding:16px;margin:15px 0;
+}
 #player iframe{width:100%;border:0;border-radius:12px}
 #player audio{width:100%;margin-top:12px}
 #playerTitle{font-weight:bold;font-size:18px;margin-bottom:5px}
 #playerArtist{color:#bbb;font-size:13px;margin-bottom:14px}
+
 .empty{text-align:center;color:#999;padding:25px}
 .note{font-size:12px;color:#999;line-height:1.5}
 .hidden{display:none!important}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
-@media(max-width:500px){body{padding:12px}.logo{font-size:32px}.panel{padding:14px}.song-actions button{min-width:calc(50% - 8px)}}
+
+.top-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.top-buttons button{font-size:13px}
+
+.overlay{
+ position:fixed;inset:0;z-index:1000;
+ background:rgba(8,5,16,.96);
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;overflow-y:auto;
+}
+.theme-box{
+ width:100%;max-width:520px;
+ background:#21182e;border:1px solid #ffffff25;
+ border-radius:22px;padding:22px;
+ text-align:center;
+}
+.theme-box h2{margin-top:5px}
+.theme-grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin-top:20px;
+}
+.theme-option{
+ min-height:65px;border:2px solid #ffffff20;
+ border-radius:13px;padding:12px;
+ background:#ffffff0d;text-align:left;
+ display:flex;align-items:center;gap:10px;
+}
+.theme-option.selected{border-color:white}
+.theme-dot{
+ width:25px;height:25px;border-radius:50%;
+ flex-shrink:0;
+}
+.theme-option span:last-child{font-size:14px}
+
+@media(max-width:500px){
+ body{padding:12px}
+ .logo{font-size:32px}
+ .panel{padding:14px}
+ .song-actions button{min-width:calc(50% - 8px)}
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
 <header>
-<div class="logo">MY MUSIC</div>
-<div class="subtitle">Twoja muzyka. Twoja biblioteka.</div>
+ <div class="logo">MY MUSIC</div>
+ <div class="subtitle">Twoja muzyka. Twoja biblioteka.</div>
+ <div class="top-buttons">
+  <button class="secondary" onclick="openThemes()">Zmień wygląd</button>
+  <button class="secondary" onclick="installApp()">Zainstaluj aplikację</button>
+ </div>
 </header>
 
 <div class="stats">
-<div class="stat"><strong id="totalCount">0</strong><span>WSZYSTKIE</span></div>
-<div class="stat"><strong id="favCount">0</strong><span>ULUBIONE</span></div>
+ <div class="stat"><strong id="totalCount">0</strong><span>WSZYSTKIE</span></div>
+ <div class="stat"><strong id="favCount">0</strong><span>ULUBIONE</span></div>
 </div>
 
 <div id="player" class="hidden">
-<div id="playerTitle">Odtwarzacz</div>
-<div id="playerArtist"></div>
-<div id="playerContent"></div>
-<button class="secondary small" onclick="closePlayer()">Zamknij odtwarzacz</button>
+ <div id="playerTitle">Odtwarzacz</div>
+ <div id="playerArtist"></div>
+ <div id="playerContent"></div>
+ <button class="secondary small" onclick="closePlayer()">Zamknij odtwarzacz</button>
 </div>
 
 <section class="panel">
-<h2>Dodaj piosenkę przez link</h2>
-<input id="songUrl" placeholder="Wklej link YouTube lub Spotify">
-<div class="row">
-<input id="songTitle" placeholder="Tytuł piosenki">
-<input id="songArtist" placeholder="Wykonawca">
-</div>
-<button onclick="recognizeSong()">Rozpoznaj piosenkę</button>
-<button onclick="addSong()">Dodaj do biblioteki</button>
-<p class="note">Możesz wkleić link z YouTube lub Spotify. Rozpoznawanie zależy od dostępności danych utworu.</p>
+ <h2>Dodaj piosenkę przez link</h2>
+ <input id="songUrl" placeholder="Wklej link YouTube lub Spotify">
+ <div class="row">
+  <input id="songTitle" placeholder="Tytuł piosenki">
+  <input id="songArtist" placeholder="Wykonawca">
+ </div>
+ <button onclick="recognizeSong()">Rozpoznaj piosenkę</button>
+ <button onclick="addSong()">Dodaj do biblioteki</button>
+ <p class="note">Możesz wkleić link z YouTube lub Spotify.</p>
 </section>
 
 <section class="panel">
-<h2>Dodaj własny plik MP3</h2>
-<input type="file" id="mp3File" accept="audio/*">
-<button onclick="addMP3()">Dodaj plik do biblioteki</button>
-<p class="note">Pliki są przechowywane w pamięci tej przeglądarki na tym urządzeniu.</p>
+ <h2>Dodaj własny plik MP3</h2>
+ <input type="file" id="mp3File" accept="audio/*">
+ <button onclick="addMP3()">Dodaj plik do biblioteki</button>
+ <p class="note">Pliki są przechowywane w pamięci tej przeglądarki na tym urządzeniu.</p>
 </section>
 
 <section class="panel">
-<h2>Wyszukaj muzykę</h2>
-<input id="searchInput" placeholder="Wpisz tytuł lub wykonawcę..." oninput="renderSongs()">
-<div class="row">
-<button onclick="onlineSearch('youtube')">Szukaj na YouTube</button>
-<button onclick="onlineSearch('spotify')">Szukaj na Spotify</button>
-</div>
+ <h2>Wyszukaj muzykę</h2>
+ <input id="searchInput" placeholder="Wpisz tytuł lub wykonawcę..." oninput="renderSongs()">
+ <div class="row">
+  <button onclick="onlineSearch('youtube')">Szukaj na YouTube</button>
+  <button onclick="onlineSearch('spotify')">Szukaj na Spotify</button>
+ </div>
 </section>
 
 <section class="panel">
-<h2>Twoja biblioteka</h2>
-<div class="row">
-<button id="allFilter" class="active-filter" onclick="setFilter('all')">Wszystkie</button>
-<button id="favFilter" class="secondary" onclick="setFilter('favorites')">Ulubione</button>
-</div>
-<div id="songList"></div>
+ <h2>Twoja biblioteka</h2>
+ <div class="row">
+  <button id="allFilter" class="active-filter" onclick="setFilter('all')">Wszystkie</button>
+  <button id="favFilter" class="secondary" onclick="setFilter('favorites')">Ulubione</button>
+ </div>
+ <div id="songList"></div>
 </section>
+
 <footer>MY MUSIC • Twoja prywatna biblioteka muzyczna</footer>
+</div>
+
+<!-- WYBÓR MOTYWU -->
+<div id="themeOverlay" class="overlay hidden">
+ <div class="theme-box">
+  <h2>Wybierz wygląd MY MUSIC</h2>
+  <p class="note">Wybierz kolor, który najbardziej Ci odpowiada.</p>
+  <div id="themeGrid" class="theme-grid"></div>
+  <button onclick="closeThemes()">Zapisz wygląd</button>
+ </div>
 </div>
 
 <script>
@@ -115,252 +230,378 @@ let songs=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
 let currentFilter="all";
 let currentAudioUrl=null;
 
-function saveSongs(){localStorage.setItem(STORAGE_KEY,JSON.stringify(songs))}
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+const themes={
+ purple:{name:"Purple",a:"#a855f7",b:"#d946ef",bg1:"#100b20",bg2:"#21103b"},
+ ocean:{name:"Ocean",a:"#168cff",b:"#06b6d4",bg1:"#071522",bg2:"#102e49"},
+ red:{name:"Red",a:"#ef4444",b:"#f97316",bg1:"#1b090d",bg2:"#43131d"},
+ forest:{name:"Forest",a:"#22c55e",b:"#84cc16",bg1:"#07170e",bg2:"#12351d"},
+ pink:{name:"Pink",a:"#ec4899",b:"#f472b6",bg1:"#1d0b19",bg2:"#421632"},
+ gold:{name:"Gold",a:"#eab308",b:"#f59e0b",bg1:"#191407",bg2:"#40300b"},
+ aqua:{name:"Aqua",a:"#06b6d4",b:"#2dd4bf",bg1:"#06191b",bg2:"#104044"},
+ sunset:{name:"Sunset",a:"#f97316",b:"#fb7185",bg1:"#1c0c0a",bg2:"#492014"},
+ silver:{name:"Silver",a:"#94a3b8",b:"#e2e8f0",bg1:"#101318",bg2:"#303743"},
+ galaxy:{name:"Galaxy",a:"#8b5cf6",b:"#6366f1",bg1:"#09091e",bg2:"#241b50"}
+};
+
+let selectedTheme=localStorage.getItem("mymusic-theme");
+
+function applyTheme(key){
+ const t=themes[key]||themes.purple;
+ const root=document.documentElement;
+ root.style.setProperty("--accent",t.a);
+ root.style.setProperty("--accent2",t.b);
+ root.style.setProperty("--bg1",t.bg1);
+ root.style.setProperty("--bg2",t.bg2);
+ document.getElementById("themeColor").content=t.bg1;
+ selectedTheme=key;
+ localStorage.setItem("mymusic-theme",key);
+ renderThemeOptions();
+}
+
+function renderThemeOptions(){
+ const grid=document.getElementById("themeGrid");
+ if(!grid)return;
+ grid.replaceChildren();
+
+ Object.entries(themes).forEach(([key,t])=>{
+  const button=document.createElement("button");
+  button.className="theme-option"+(selectedTheme===key?" selected":"");
+  button.onclick=()=>applyTheme(key);
+
+  const dot=document.createElement("span");
+  dot.className="theme-dot";
+  dot.style.background=`linear-gradient(135deg,${t.a},${t.b})`;
+
+  const name=document.createElement("span");
+  name.textContent=t.name;
+
+  button.append(dot,name);
+  grid.appendChild(button);
+ });
+}
+
+function openThemes(){
+ document.getElementById("themeOverlay").classList.remove("hidden");
+ renderThemeOptions();
+}
+function closeThemes(){
+ document.getElementById("themeOverlay").classList.add("hidden");
+}
+
+if(!selectedTheme||!themes[selectedTheme]){
+ selectedTheme="purple";
+ applyTheme("purple");
+ openThemes();
+}else{
+ applyTheme(selectedTheme);
+}
+
+const installButton=document.querySelector('button[onclick="installApp()"]');
+let installPrompt=null;
+
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ installPrompt=event;
+});
+
+async function installApp(){
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const isInStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+
+ if(isInStandalone){
+  alert("MY MUSIC jest już uruchomione jako aplikacja.");
+  return;
+ }
+
+ if(installPrompt){
+  installPrompt.prompt();
+  const result=await installPrompt.userChoice;
+  installPrompt=null;
+  return;
+ }
+
+ if(isIOS){
+  alert("Aby zainstalować MY MUSIC:\n\n1. Otwórz stronę w Safari.\n2. Kliknij Udostępnij.\n3. Wybierz Dodaj do ekranu początkowego.\n4. Kliknij Dodaj.");
+ }else{
+  alert("Jeśli nie widzisz opcji instalacji, otwórz menu Chrome i wybierz Dodaj do ekranu głównego. Jeśli dostępna jest opcja Zainstaluj aplikację, wybierz ją.");
+ }
+}
+
+function saveSongs(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(songs));
+}
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
 
 let dbPromise=new Promise((resolve,reject)=>{
-const request=indexedDB.open("MyMusicFiles",1);
-request.onupgradeneeded=()=>request.result.createObjectStore("audio",{keyPath:"id"});
-request.onsuccess=()=>resolve(request.result);
-request.onerror=()=>reject(request.error);
+ const request=indexedDB.open("MyMusicFiles",1);
+ request.onupgradeneeded=()=>request.result.createObjectStore("audio",{keyPath:"id"});
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error);
 });
 
 async function saveAudio(id,file){
-const db=await dbPromise;
-return new Promise((resolve,reject)=>{
-const tx=db.transaction("audio","readwrite");
-tx.objectStore("audio").put({id,blob:file});
-tx.oncomplete=resolve;
-tx.onerror=()=>reject(tx.error);
-});
+ const db=await dbPromise;
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("audio","readwrite");
+  tx.objectStore("audio").put({id,blob:file});
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
 }
+
 async function getAudio(id){
-const db=await dbPromise;
-return new Promise((resolve,reject)=>{
-const tx=db.transaction("audio","readonly");
-const req=tx.objectStore("audio").get(id);
-req.onsuccess=()=>resolve(req.result?.blob);
-req.onerror=()=>reject(req.error);
-});
+ const db=await dbPromise;
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("audio","readonly");
+  const req=tx.objectStore("audio").get(id);
+  req.onsuccess=()=>resolve(req.result?.blob);
+  req.onerror=()=>reject(req.error);
+ });
 }
+
 async function deleteAudio(id){
-const db=await dbPromise;
-const tx=db.transaction("audio","readwrite");
-tx.objectStore("audio").delete(id);
+ const db=await dbPromise;
+ const tx=db.transaction("audio","readwrite");
+ tx.objectStore("audio").delete(id);
 }
 
 function getPlatform(url){
-try{
-const u=new URL(url);
-const host=u.hostname.replace("www.","");
-if(host==="youtu.be"||host.endsWith("youtube.com"))return "youtube";
-if(host==="open.spotify.com")return "spotify";
-}catch(e){}
-return null;
+ try{
+  const u=new URL(url);
+  const host=u.hostname.replace("www.","");
+  if(host==="youtu.be"||host.endsWith("youtube.com"))return "youtube";
+  if(host==="open.spotify.com")return "spotify";
+ }catch(e){}
+ return null;
 }
+
 function getYouTubeId(url){
-try{
-const u=new URL(url);
-const host=u.hostname.replace("www.","");
-if(host==="youtu.be")return u.pathname.split("/")[1]||null;
-if(host.endsWith("youtube.com")){
-if(u.pathname==="/watch")return u.searchParams.get("v");
-const parts=u.pathname.split("/");
-const i=parts.findIndex(x=>["embed","shorts","live"].includes(x));
-if(i>=0)return parts[i+1]||null;
+ try{
+  const u=new URL(url);
+  const host=u.hostname.replace("www.","");
+  if(host==="youtu.be")return u.pathname.split("/")[1]||null;
+  if(host.endsWith("youtube.com")){
+   if(u.pathname==="/watch")return u.searchParams.get("v");
+   const parts=u.pathname.split("/");
+   const i=parts.findIndex(x=>["embed","shorts","live"].includes(x));
+   if(i>=0)return parts[i+1]||null;
+  }
+ }catch(e){}
+ return null;
 }
-}catch(e){}
-return null;
-}
+
 function getSpotifyId(url){
-try{
-const u=new URL(url);
-if(u.hostname.replace("www.","")!=="open.spotify.com")return null;
-const parts=u.pathname.split("/").filter(Boolean);
-if(parts[0]==="track"&&parts[1])return parts[1];
-}catch(e){}
-return null;
+ try{
+  const u=new URL(url);
+  if(u.hostname.replace("www.","")!=="open.spotify.com")return null;
+  const parts=u.pathname.split("/").filter(Boolean);
+  if(parts[0]==="track"&&parts[1])return parts[1];
+ }catch(e){}
+ return null;
 }
 
 async function recognizeSong(){
-const url=document.getElementById("songUrl").value.trim();
-const platform=getPlatform(url);
-if(!platform){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
-try{
-let api=platform==="youtube"
-?"https://www.youtube.com/oembed?url="+encodeURIComponent(url)+"&format=json"
-:"https://open.spotify.com/oembed?url="+encodeURIComponent(url);
-const response=await fetch(api);
-if(!response.ok)throw new Error();
-const data=await response.json();
-document.getElementById("songTitle").value=data.title||"";
-document.getElementById("songArtist").value=data.author_name||"";
-alert("Uzupełniono informacje o piosence.");
-}catch(e){
-alert("Nie udało się rozpoznać utworu. Możesz wpisać dane ręcznie.");
-}
+ const url=document.getElementById("songUrl").value.trim();
+ const platform=getPlatform(url);
+ if(!platform){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
+ try{
+  let api=platform==="youtube"
+   ?"https://www.youtube.com/oembed?url="+encodeURIComponent(url)+"&format=json"
+   :"https://open.spotify.com/oembed?url="+encodeURIComponent(url);
+  const response=await fetch(api);
+  if(!response.ok)throw new Error();
+  const data=await response.json();
+  document.getElementById("songTitle").value=data.title||"";
+  document.getElementById("songArtist").value=data.author_name||"";
+  alert("Uzupełniono informacje o piosence.");
+ }catch(e){
+  alert("Nie udało się rozpoznać utworu. Możesz wpisać dane ręcznie.");
+ }
 }
 
 function addSong(){
-const url=document.getElementById("songUrl").value.trim();
-const title=document.getElementById("songTitle").value.trim();
-const artist=document.getElementById("songArtist").value.trim();
-if(!getPlatform(url)){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
-if(!title){alert("Wpisz tytuł piosenki.");return}
-songs.push({id:makeId(),title,artist,url,type:getPlatform(url),favorite:false});
-saveSongs();
-document.getElementById("songUrl").value="";
-document.getElementById("songTitle").value="";
-document.getElementById("songArtist").value="";
-renderSongs();
-alert("Dodano piosenkę do biblioteki.");
+ const url=document.getElementById("songUrl").value.trim();
+ const title=document.getElementById("songTitle").value.trim();
+ const artist=document.getElementById("songArtist").value.trim();
+ if(!getPlatform(url)){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
+ if(!title){alert("Wpisz tytuł piosenki.");return}
+ songs.push({id:makeId(),title,artist,url,type:getPlatform(url),favorite:false});
+ saveSongs();
+ document.getElementById("songUrl").value="";
+ document.getElementById("songTitle").value="";
+ document.getElementById("songArtist").value="";
+ renderSongs();
+ alert("Dodano piosenkę do biblioteki.");
 }
 
 async function addMP3(){
-const file=document.getElementById("mp3File").files[0];
-if(!file){alert("Najpierw wybierz plik audio.");return}
-if(!file.type.startsWith("audio/")){alert("To nie jest plik audio.");return}
-const id=makeId();
-try{
-await saveAudio(id,file);
-songs.push({id,title:file.name.replace(/\.[^/.]+$/,""),artist:"Plik z urządzenia",type:"mp3",favorite:false});
-saveSongs();
-document.getElementById("mp3File").value="";
-renderSongs();
-alert("Dodano plik do biblioteki.");
-}catch(e){alert("Nie udało się zapisać pliku. Sprawdź wolne miejsce w pamięci.")}
+ const file=document.getElementById("mp3File").files[0];
+ if(!file){alert("Najpierw wybierz plik audio.");return}
+ if(!file.type.startsWith("audio/")){alert("To nie jest plik audio.");return}
+ const id=makeId();
+ try{
+  await saveAudio(id,file);
+  songs.push({id,title:file.name.replace(/\.[^/.]+$/,""),artist:"Plik z urządzenia",type:"mp3",favorite:false});
+  saveSongs();
+  document.getElementById("mp3File").value="";
+  renderSongs();
+  alert("Dodano plik do biblioteki.");
+ }catch(e){
+  alert("Nie udało się zapisać pliku. Sprawdź wolne miejsce w pamięci.");
+ }
 }
 
 function setFilter(filter){
-currentFilter=filter;
-document.getElementById("allFilter").className=filter==="all"?"active-filter":"secondary";
-document.getElementById("favFilter").className=filter==="favorites"?"active-filter":"secondary";
-renderSongs();
+ currentFilter=filter;
+ document.getElementById("allFilter").className=filter==="all"?"active-filter":"secondary";
+ document.getElementById("favFilter").className=filter==="favorites"?"active-filter":"secondary";
+ renderSongs();
 }
+
 function toggleFavorite(id){
-const song=songs.find(s=>s.id===id);
-if(!song)return;
-song.favorite=!song.favorite;
-saveSongs();
-renderSongs();
+ const song=songs.find(s=>s.id===id);
+ if(!song)return;
+ song.favorite=!song.favorite;
+ saveSongs();
+ renderSongs();
 }
+
 async function removeSong(id){
-const song=songs.find(s=>s.id===id);
-if(!song)return;
-if(!confirm("Czy na pewno chcesz usunąć tę piosenkę?"))return;
-if(song.type==="mp3")await deleteAudio(id);
-songs=songs.filter(s=>s.id!==id);
-saveSongs();
-renderSongs();
-if(document.getElementById("player").dataset.songId===id)closePlayer();
+ const song=songs.find(s=>s.id===id);
+ if(!song)return;
+ if(!confirm("Czy na pewno chcesz usunąć tę piosenkę?"))return;
+ if(song.type==="mp3")await deleteAudio(id);
+ songs=songs.filter(s=>s.id!==id);
+ saveSongs();
+ renderSongs();
+ if(document.getElementById("player").dataset.songId===id)closePlayer();
 }
 
 async function playSong(id){
-const song=songs.find(s=>s.id===id);
-if(!song)return;
-const player=document.getElementById("player");
-const content=document.getElementById("playerContent");
-document.getElementById("playerTitle").textContent=song.title;
-document.getElementById("playerArtist").textContent=song.artist||"";
-player.dataset.songId=id;
-content.replaceChildren();
-if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
+ const song=songs.find(s=>s.id===id);
+ if(!song)return;
+ const player=document.getElementById("player");
+ const content=document.getElementById("playerContent");
+ document.getElementById("playerTitle").textContent=song.title;
+ document.getElementById("playerArtist").textContent=song.artist||"";
+ player.dataset.songId=id;
+ content.replaceChildren();
+ if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
 
-if(song.type==="youtube"){
-const videoId=getYouTubeId(song.url);
-if(!videoId){alert("Nie udało się odczytać linku YouTube.");return}
-const iframe=document.createElement("iframe");
-iframe.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(videoId)+"?autoplay=1";
-iframe.height="225";
-iframe.allow="autoplay; encrypted-media; picture-in-picture";
-iframe.allowFullscreen=true;
-iframe.title="Odtwarzacz YouTube";
-content.appendChild(iframe);
-}else if(song.type==="spotify"){
-const trackId=getSpotifyId(song.url);
-if(!trackId){alert("Dodaj link do konkretnego utworu Spotify.");return}
-const iframe=document.createElement("iframe");
-iframe.src="https://open.spotify.com/embed/track/"+encodeURIComponent(trackId);
-iframe.height="152";
-iframe.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-iframe.loading="lazy";
-iframe.title="Odtwarzacz Spotify";
-content.appendChild(iframe);
-}else if(song.type==="mp3"){
-const blob=await getAudio(id);
-if(!blob){alert("Nie znaleziono pliku audio. Dodaj go ponownie.");return}
-currentAudioUrl=URL.createObjectURL(blob);
-const audio=document.createElement("audio");
-audio.controls=true;
-audio.autoplay=true;
-audio.src=currentAudioUrl;
-content.appendChild(audio);
-}
-player.classList.remove("hidden");
-player.scrollIntoView({behavior:"smooth",block:"start"});
+ if(song.type==="youtube"){
+  const videoId=getYouTubeId(song.url);
+  if(!videoId){alert("Nie udało się odczytać linku YouTube.");return}
+  const iframe=document.createElement("iframe");
+  iframe.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(videoId)+"?autoplay=1";
+  iframe.height="225";
+  iframe.allow="autoplay; encrypted-media; picture-in-picture";
+  iframe.allowFullscreen=true;
+  iframe.title="Odtwarzacz YouTube";
+  content.appendChild(iframe);
+ }else if(song.type==="spotify"){
+  const trackId=getSpotifyId(song.url);
+  if(!trackId){alert("Dodaj link do konkretnego utworu Spotify.");return}
+  const iframe=document.createElement("iframe");
+  iframe.src="https://open.spotify.com/embed/track/"+encodeURIComponent(trackId);
+  iframe.height="152";
+  iframe.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.loading="lazy";
+  iframe.title="Odtwarzacz Spotify";
+  content.appendChild(iframe);
+ }else if(song.type==="mp3"){
+  const blob=await getAudio(id);
+  if(!blob){alert("Nie znaleziono pliku audio. Dodaj go ponownie.");return}
+  currentAudioUrl=URL.createObjectURL(blob);
+  const audio=document.createElement("audio");
+  audio.controls=true;
+  audio.autoplay=true;
+  audio.src=currentAudioUrl;
+  content.appendChild(audio);
+ }
+ player.classList.remove("hidden");
+ player.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function closePlayer(){
-const player=document.getElementById("player");
-document.getElementById("playerContent").replaceChildren();
-player.classList.add("hidden");
-delete player.dataset.songId;
-if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
+ const player=document.getElementById("player");
+ document.getElementById("playerContent").replaceChildren();
+ player.classList.add("hidden");
+ delete player.dataset.songId;
+ if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
 }
+
 function onlineSearch(service){
-const query=document.getElementById("searchInput").value.trim();
-if(!query){alert("Wpisz tytuł lub wykonawcę.");return}
-const url=service==="youtube"
-?"https://www.youtube.com/results?search_query="+encodeURIComponent(query)
-:"https://open.spotify.com/search/"+encodeURIComponent(query);
-window.open(url,"_blank");
+ const query=document.getElementById("searchInput").value.trim();
+ if(!query){alert("Wpisz tytuł lub wykonawcę.");return}
+ const url=service==="youtube"
+  ?"https://www.youtube.com/results?search_query="+encodeURIComponent(query)
+  :"https://open.spotify.com/search/"+encodeURIComponent(query);
+ window.open(url,"_blank");
 }
 
 function renderSongs(){
-const list=document.getElementById("songList");
-const query=document.getElementById("searchInput").value.toLowerCase().trim();
-list.replaceChildren();
-const filtered=songs.filter(song=>{
-const matches=(song.title+" "+(song.artist||"")).toLowerCase().includes(query);
-return matches&&(currentFilter==="all"||song.favorite);
-});
-document.getElementById("totalCount").textContent=songs.length;
-document.getElementById("favCount").textContent=songs.filter(s=>s.favorite).length;
-if(filtered.length===0){
-const empty=document.createElement("div");
-empty.className="empty";
-empty.textContent=songs.length===0?"Twoja biblioteka jest jeszcze pusta. Dodaj pierwszą piosenkę!":"Nie znaleziono piosenek.";
-list.appendChild(empty);
-return;
+ const list=document.getElementById("songList");
+ const query=document.getElementById("searchInput").value.toLowerCase().trim();
+ list.replaceChildren();
+ const filtered=songs.filter(song=>{
+  const matches=(song.title+" "+(song.artist||"")).toLowerCase().includes(query);
+  return matches&&(currentFilter==="all"||song.favorite);
+ });
+ document.getElementById("totalCount").textContent=songs.length;
+ document.getElementById("favCount").textContent=songs.filter(s=>s.favorite).length;
+
+ if(filtered.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=songs.length===0
+   ?"Twoja biblioteka jest jeszcze pusta. Dodaj pierwszą piosenkę!"
+   :"Nie znaleziono piosenek.";
+  list.appendChild(empty);
+  return;
+ }
+
+ filtered.forEach(song=>{
+  const card=document.createElement("div");
+  card.className="song";
+  const title=document.createElement("div");
+  title.className="song-title";
+  title.textContent=song.title;
+  const artist=document.createElement("div");
+  artist.className="song-artist";
+  artist.textContent=song.artist||"Nieznany wykonawca";
+  const actions=document.createElement("div");
+  actions.className="song-actions";
+
+  const play=document.createElement("button");
+  play.textContent="▶ Odtwórz tutaj";
+  play.onclick=()=>playSong(song.id);
+
+  const fav=document.createElement("button");
+  fav.className="favorite small";
+  fav.textContent=song.favorite?"★ Ulubione":"☆ Ulubione";
+  fav.onclick=()=>toggleFavorite(song.id);
+
+  const remove=document.createElement("button");
+  remove.className="danger small";
+  remove.textContent="Usuń";
+  remove.onclick=()=>removeSong(song.id);
+
+  actions.append(play,fav,remove);
+  card.append(title,artist,actions);
+  list.appendChild(card);
+ });
 }
-filtered.forEach(song=>{
-const card=document.createElement("div");
-card.className="song";
-const title=document.createElement("div");
-title.className="song-title";
-title.textContent=song.title;
-const artist=document.createElement("div");
-artist.className="song-artist";
-artist.textContent=song.artist||"Nieznany wykonawca";
-const actions=document.createElement("div");
-actions.className="song-actions";
-const play=document.createElement("button");
-play.textContent="▶ Odtwórz tutaj";
-play.onclick=()=>playSong(song.id);
-const fav=document.createElement("button");
-fav.className="favorite small";
-fav.textContent=song.favorite?"★ Ulubione":"☆ Ulubione";
-fav.onclick=()=>toggleFavorite(song.id);
-const remove=document.createElement("button");
-remove.className="danger small";
-remove.textContent="Usuń";
-remove.onclick=()=>removeSong(song.id);
-actions.append(play,fav,remove);
-card.append(title,artist,actions);
-list.appendChild(card);
-});
-}
+
 renderSongs();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(error=>console.error("Błąd Service Workera:",error));
+ });
+}
 </script>
 </body>
 </html>
