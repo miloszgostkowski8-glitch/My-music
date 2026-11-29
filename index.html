@@ -819,7 +819,19 @@ setInterval(updateCountdown,1000);
 
 function hideSplash(){
  const splash=document.getElementById("splashScreen");
- if(splash)splash.classList.add("hide");
+
+ if(!splash)return;
+
+ splash.style.transition="opacity 0.6s ease";
+ splash.style.opacity="0";
+ splash.style.pointerEvents="none";
+
+ setTimeout(()=>{
+  splash.style.display="none";
+ },600);
+}
+
+setTimeout(hideSplash,3000);
 }
 
 setTimeout(hideSplash,1900);
