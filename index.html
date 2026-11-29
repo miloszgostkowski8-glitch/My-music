@@ -702,7 +702,7 @@ function setFilter(filter){
   filter==="favorites"?"active-filter":"secondary";
  renderSongs();
 }
- function getYouTubeId(url){
+function getYouTubeId(url){
  try{
   const parsed=new URL(url);
   if(parsed.hostname.includes("youtu.be")){
@@ -743,7 +743,7 @@ async function addFromLink(){
  const spotify=getSpotifyId(url);
 
  if(!youtubeId&&!spotify){
-  alert("Podaj prawidłowy link do YouTube lub Spotify.");
+  alert("Podaj prawidłowy link YouTube lub Spotify.");
   return;
  }
 
@@ -820,6 +820,23 @@ async function addMP3(){
  }
 }
 
+/* Wyszukiwanie pełnych utworów na YouTube */
+function onlineSearch(){
+ const input=document.getElementById("onlineInput");
+ const query=input.value.trim();
+
+ if(!query){
+  alert("Wpisz tytuł lub wykonawcę.");
+  return;
+ }
+
+ const url="https://www.youtube.com/results?search_query="+
+  encodeURIComponent(query);
+
+ window.open(url,"_blank","noopener");
+}
+
+/* Dodawanie znalezionego utworu przez link */
 function renderSongs(){
  const list=document.getElementById("songList");
  const search=(document.getElementById("searchInput").value||"")
@@ -900,95 +917,11 @@ function removeSong(id){
  if(!confirm(`Czy usunąć utwór "${song.title}"?`))return;
 
  if(currentSongId===id)closePlayer();
-
  if(song.type==="mp3")deleteAudio(id);
 
  songs=songs.filter(item=>item.id!==id);
  saveSongs();
  renderSongs();
-}
-
-async function onlineSearch(){
- const input=document.getElementById("onlineInput");
- const results=document.getElementById("onlineResults");
- const query=input.value.trim();
-
- if(!query){
-  alert("Wpisz tytuł lub wykonawcę.");
-  return;
- }
-
- results.innerHTML='<div class="empty">Wyszukiwanie...</div>';
-
- try{
-  const response=await fetch(
-   "https://itunes.apple.com/search?term="+encodeURIComponent(query)+
-   "&entity=song&limit=10"
-  );
-
-  if(!response.ok)throw new Error("Błąd wyszukiwania");
-
-  const data=await response.json();
-  results.innerHTML="";
-
-  if(!data.results||!data.results.length){
-   results.innerHTML='<div class="empty">Nie znaleziono utworów.</div>';
-   return;
-  }
-
-  data.results.forEach(result=>{
-   const item=document.createElement("div");
-   item.className="song";
-
-   const info=document.createElement("div");
-   info.className="song-info";
-
-   const title=document.createElement("div");
-   title.className="song-title";
-   title.textContent=result.trackName;
-
-   const artist=document.createElement("div");
-   artist.className="song-type";
-   artist.textContent=result.artistName;
-
-   info.append(title,artist);
-
-   const add=document.createElement("button");
-   add.textContent="Dodaj";
-   add.onclick=()=>{
-    addSearchResult(result);
-   };
-
-   item.append(info,add);
-   results.appendChild(item);
-  });
- }catch(error){
-  results.innerHTML=
-   '<div class="empty">Wyszukiwanie nie powiodło się. Spróbuj ponownie.</div>';
- }
-}
-
-function addSearchResult(result){
- const existing=songs.some(song=>song.previewUrl===result.previewUrl);
-
- if(existing){
-  alert("Ten utwór jest już w bibliotece.");
-  return;
- }
-
- songs.unshift({
-  id:makeId(),
-  title:result.trackName||"Nieznany tytuł",
-  artist:result.artistName||"Nieznany wykonawca",
-  type:"preview",
-  previewUrl:result.previewUrl||"",
-  favorite:false,
-  added:Date.now()
- });
-
- saveSongs();
- renderSongs();
- alert("Dodano utwór do biblioteki.");
 }
 
 function stopCurrentAudio(){
@@ -1050,7 +983,6 @@ async function playSong(id){
     src="https://open.spotify.com/embed/${encodeURIComponent(song.spotify.type)}/${encodeURIComponent(song.spotify.id)}"
     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
    </iframe>`;
-
   record.classList.add("spinning");
   return;
  }
@@ -1070,8 +1002,6 @@ async function playSong(id){
    alert("Nie udało się otworzyć pliku audio.");
    return;
   }
- }else if(song.type==="preview"&&song.previewUrl){
-  audioUrl=song.previewUrl;
  }
 
  if(audioUrl){
@@ -1131,15 +1061,13 @@ function getCurrentIndex(){
 function nextSong(){
  if(!songs.length)return;
  const index=getCurrentIndex();
- const next=(index+1)%songs.length;
- playSong(songs[next].id);
+ playSong(songs[(index+1)%songs.length].id);
 }
 
 function previousSong(){
  if(!songs.length)return;
  const index=getCurrentIndex();
- const previous=(index-1+songs.length)%songs.length;
- playSong(songs[previous].id);
+ playSong(songs[(index-1+songs.length)%songs.length].id);
 }
 
 function closePlayer(){
