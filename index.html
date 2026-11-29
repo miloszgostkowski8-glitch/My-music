@@ -757,24 +757,19 @@ setInterval(updateCountdown,1000);
 
 function hideSplash(){
  const splash=document.getElementById("splashScreen");
-
  if(!splash)return;
 
- splash.style.transition="opacity 0.6s ease";
- splash.style.opacity="0";
- splash.style.pointerEvents="none";
+ splash.classList.add("hide");
 
  setTimeout(()=>{
-  splash.style.display="none";
- },600);
+  splash.remove();
+ },800);
 }
 
-setTimeout(hideSplash,3000);
+setTimeout(hideSplash,2500);
 
-setTimeout(hideSplash,1900);
-window.addEventListener("load",hideSplash,{once:true});
- 
-/* ZAPIS BIBLIOTEKI */
+
+ /* ZAPIS BIBLIOTEKI */
 
 function saveSongs(){
  try{
