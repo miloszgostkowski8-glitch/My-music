@@ -147,6 +147,11 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  .panel{padding:14px}
  .song-actions button{min-width:calc(50% - 8px)}
 }
+
+#updateNotice{
+ border:1px solid var(--accent);
+ text-align:center;
+}
 </style>
 </head>
 
@@ -159,9 +164,14 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  <div class="subtitle">Twoja muzyka. Twoja biblioteka.</div>
  <div class="top-buttons">
   <button class="secondary" onclick="openThemes()">Zmień wygląd</button>
-  <button class="secondary" onclick="installApp()">Zainstaluj aplikację</button>
  </div>
 </header>
+
+<div id="updateNotice" class="panel hidden">
+ <strong>Dostępna jest nowa wersja MY MUSIC!</strong>
+ <p class="note">Zaktualizuj aplikację, aby korzystać z najnowszych zmian.</p>
+ <button onclick="updateApp()">Aktualizuj teraz</button>
+</div>
 
 <div class="stats">
  <div class="stat"><strong id="totalCount">0</strong><span>WSZYSTKIE</span></div>
@@ -215,7 +225,6 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <footer>MY MUSIC • Twoja prywatna biblioteka muzyczna</footer>
 </div>
 
-<!-- WYBÓR MOTYWU -->
 <div id="themeOverlay" class="overlay hidden">
  <div class="theme-box">
   <h2>Wybierz wygląd MY MUSIC</h2>
@@ -285,6 +294,7 @@ function openThemes(){
  document.getElementById("themeOverlay").classList.remove("hidden");
  renderThemeOptions();
 }
+
 function closeThemes(){
  document.getElementById("themeOverlay").classList.add("hidden");
 }
@@ -297,40 +307,10 @@ if(!selectedTheme||!themes[selectedTheme]){
  applyTheme(selectedTheme);
 }
 
-const installButton=document.querySelector('button[onclick="installApp()"]');
-let installPrompt=null;
-
-window.addEventListener("beforeinstallprompt",event=>{
- event.preventDefault();
- installPrompt=event;
-});
-
-async function installApp(){
- const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const isInStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-
- if(isInStandalone){
-  alert("MY MUSIC jest już uruchomione jako aplikacja.");
-  return;
- }
-
- if(installPrompt){
-  installPrompt.prompt();
-  const result=await installPrompt.userChoice;
-  installPrompt=null;
-  return;
- }
-
- if(isIOS){
-  alert("Aby zainstalować MY MUSIC:\n\n1. Otwórz stronę w Safari.\n2. Kliknij Udostępnij.\n3. Wybierz Dodaj do ekranu początkowego.\n4. Kliknij Dodaj.");
- }else{
-  alert("Jeśli nie widzisz opcji instalacji, otwórz menu Chrome i wybierz Dodaj do ekranu głównego. Jeśli dostępna jest opcja Zainstaluj aplikację, wybierz ją.");
- }
-}
-
 function saveSongs(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(songs));
 }
+
 function makeId(){
  return Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
@@ -597,10 +577,54 @@ function renderSongs(){
 
 renderSongs();
 
+/* AKTUALIZACJE APLIKACJI */
+
+let waitingWorker=null;
+let refreshing=false;
+
+async function updateApp(){
+ if(!waitingWorker)return;
+ waitingWorker.postMessage({type:"SKIP_WAITING"});
+}
+
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js")
-   .catch(error=>console.error("Błąd Service Workera:",error));
+ window.addEventListener("load",async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register(
+    "./service-worker.js",
+    {updateViaCache:"none"}
+   );
+
+   function checkUpdate(){
+    if(registration.waiting && navigator.serviceWorker.controller){
+     waitingWorker=registration.waiting;
+     document.getElementById("updateNotice").classList.remove("hidden");
+    }
+   }
+
+   registration.addEventListener("updatefound",()=>{
+    const worker=registration.installing;
+    if(!worker)return;
+
+    worker.addEventListener("statechange",()=>{
+     if(worker.state==="installed" && navigator.serviceWorker.controller){
+      checkUpdate();
+     }
+    });
+   });
+
+   await registration.update();
+   checkUpdate();
+
+   navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(refreshing)return;
+    refreshing=true;
+    window.location.reload();
+   });
+
+  }catch(error){
+   console.error("Błąd aktualizacji:",error);
+  }
  });
 }
 </script>
