@@ -33,41 +33,47 @@ body{
  padding-bottom:calc(25px + env(safe-area-inset-bottom));
  font-family:Arial,sans-serif;
  background:linear-gradient(145deg,var(--bg1),var(--bg2),var(--bg1));
- color:var(--text);transition:background .3s;
+ color:var(--text);transition:background .4s;
 }
 
 .container{max-width:850px;margin:auto}
 header{text-align:center;padding:20px 0}
+
 .logo{
  font-size:38px;font-weight:900;letter-spacing:4px;
  background:linear-gradient(90deg,var(--accent),var(--accent2));
  -webkit-background-clip:text;color:transparent;
 }
+
 .subtitle{color:var(--muted);margin-top:8px}
 h2{font-size:19px;margin-top:25px}
 
 .panel{
  background:var(--panel);border:1px solid var(--border);
  border-radius:18px;padding:18px;margin:15px 0;
+ backdrop-filter:blur(12px);
 }
 
-input,textarea{
+input{
  width:100%;padding:14px;border-radius:11px;
  border:1px solid var(--border);
  background:var(--input);color:white;
  font-size:15px;margin:6px 0;outline:none;
 }
-textarea{min-height:120px;resize:vertical}
 
 button{
  border:0;border-radius:11px;padding:12px 16px;
  background:linear-gradient(100deg,var(--accent),var(--accent2));
  color:white;font-weight:bold;cursor:pointer;margin:4px 2px;
+ transition:transform .15s,filter .2s;
 }
-button:active{transform:scale(.97)}
+
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.12)}
 .secondary{background:#ffffff18}
 .danger{background:#9f294c}
 .small{padding:9px 12px;font-size:13px}
+
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:0}
 
@@ -95,7 +101,9 @@ button:active{transform:scale(.97)}
 .hidden{display:none!important}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
-.top-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.top-buttons{
+ display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+}
 .top-buttons button{font-size:13px}
 
 .overlay{
@@ -104,16 +112,19 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  display:flex;align-items:center;justify-content:center;
  padding:18px;overflow-y:auto;
 }
+
 .theme-box{
- width:100%;max-width:520px;
+ width:100%;max-width:560px;max-height:90vh;overflow-y:auto;
  background:#21182e;border:1px solid #ffffff25;
  border-radius:22px;padding:22px;text-align:center;
 }
 .theme-box h2{margin-top:5px}
+
 .theme-grid{
  display:grid;grid-template-columns:1fr 1fr;
  gap:10px;margin-top:20px;
 }
+
 .theme-option{
  min-height:65px;border:2px solid #ffffff20;
  border-radius:13px;padding:12px;background:#ffffff0d;
@@ -127,25 +138,69 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
 #updateNotice{border:1px solid var(--accent);text-align:center}
 
-/* PEŁNOEKRANOWY ODTWARZACZ */
+/* ANIMACJA STARTOWA */
+
+#splashScreen{
+ position:fixed;inset:0;z-index:5000;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ background:radial-gradient(circle at center,#352052 0%,#160d25 48%,#080510 100%);
+ transition:opacity .7s,visibility .7s;
+}
+#splashScreen.hide{
+ opacity:0;visibility:hidden;pointer-events:none;
+}
+
+.splash-record{
+ width:190px;height:190px;border-radius:50%;
+ background:repeating-radial-gradient(circle,#101010 0px,#292929 2px,#101010 4px,#202020 6px);
+ border:5px solid #383838;
+ box-shadow:0 0 35px #a855f755,0 0 90px #a855f733;
+ display:flex;align-items:center;justify-content:center;
+ animation:splashSpin 2.5s linear infinite;
+}
+
+.splash-label{
+ width:65px;height:65px;border-radius:50%;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ display:flex;align-items:center;justify-content:center;
+ font-size:10px;font-weight:900;
+}
+
+.splash-title{
+ margin-top:30px;font-size:30px;font-weight:900;
+ letter-spacing:6px;
+ background:linear-gradient(90deg,var(--accent),var(--accent2));
+ -webkit-background-clip:text;color:transparent;
+ animation:splashText 1.2s ease both;
+}
+
+.splash-subtitle{
+ color:#aaa;font-size:12px;letter-spacing:3px;
+ margin-top:10px;animation:splashText 1.5s ease both;
+}
+
+@keyframes splashSpin{to{transform:rotate(360deg)}}
+@keyframes splashText{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* ODTWARZACZ */
 
 #playerScreen{
  position:fixed;inset:0;z-index:2000;
- background:
- radial-gradient(ellipse at top,var(--bg2),transparent 65%),
- var(--bg1);
+ background:radial-gradient(ellipse at top,var(--bg2),transparent 65%),var(--bg1);
  color:white;overflow-y:auto;
  padding:calc(18px + env(safe-area-inset-top)) 20px
          calc(25px + env(safe-area-inset-bottom));
 }
 
-.player-inner{
- width:100%;max-width:550px;margin:auto;text-align:center;
-}
+.player-inner{width:100%;max-width:550px;margin:auto;text-align:center}
 
 .player-top{
  display:flex;align-items:center;justify-content:space-between;
- gap:10px;margin-bottom:20px;
+ gap:10px;margin-bottom:15px;
 }
 .player-top button{margin:0}
 .player-label{
@@ -160,48 +215,65 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
 .record-area{
  display:flex;justify-content:center;align-items:center;
- padding:18px 0 25px;
+ padding:18px 0 25px;perspective:800px;
 }
 
 .record{
- width:min(72vw,300px);height:min(72vw,300px);
+ width:min(72vw,310px);height:min(72vw,310px);
  border-radius:50%;
  background:
- repeating-radial-gradient(circle,#111 0px,#222 2px,#111 4px,#171717 6px);
- border:5px solid #292929;
- box-shadow:0 15px 45px #0009;
+ radial-gradient(circle at 50% 50%,transparent 0 18%,#ffffff08 18.2% 18.5%,transparent 18.7%),
+ repeating-radial-gradient(circle,#111 0px,#242424 1.5px,#101010 3px,#202020 4.5px);
+ border:5px solid #303030;
+ box-shadow:0 18px 50px #000b,0 0 0 1px #ffffff18,inset 0 0 25px #000;
  display:flex;align-items:center;justify-content:center;
- animation:spin 5s linear infinite;
- animation-play-state:paused;
  position:relative;
+ animation:recordSpin 4s linear infinite;
+ animation-play-state:paused;
 }
 
-.record.playing{animation-play-state:running}
+.record.playing{
+ animation-play-state:running;
+ box-shadow:0 18px 50px #000b,
+ 0 0 35px color-mix(in srgb,var(--accent) 45%,transparent),
+ inset 0 0 25px #000;
+}
 
 .record:before{
- content:"";position:absolute;inset:12%;
+ content:"";position:absolute;inset:8%;
  border:1px solid #ffffff20;border-radius:50%;
+ box-shadow:0 0 12px #ffffff10;
 }
+
 .record:after{
- content:"";position:absolute;inset:23%;
- border:1px solid #ffffff20;border-radius:50%;
+ content:"";position:absolute;inset:16%;
+ border:1px solid #ffffff18;border-radius:50%;
+}
+
+.record-shine{
+ position:absolute;inset:0;border-radius:50%;
+ background:linear-gradient(125deg,transparent 25%,#ffffff15 42%,transparent 52%,#ffffff08 70%,transparent 80%);
+ pointer-events:none;
 }
 
 .record-label{
- width:34%;height:34%;border-radius:50%;
+ width:38%;height:38%;border-radius:50%;
  background:linear-gradient(135deg,var(--accent),var(--accent2));
- border:4px solid #171717;
+ border:5px solid #171717;
  display:flex;align-items:center;justify-content:center;
- font-weight:900;font-size:12px;letter-spacing:1px;
+ font-weight:900;font-size:11px;letter-spacing:.5px;
  z-index:1;overflow:hidden;text-align:center;
+ padding:9px;overflow-wrap:anywhere;
+ box-shadow:0 0 20px #0009;
 }
 
 .record-hole{
  position:absolute;width:9px;height:9px;
- background:#111;border-radius:50%;z-index:2;
+ background:#090909;border:1px solid #555;
+ border-radius:50%;z-index:2;
 }
 
-@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes recordSpin{to{transform:rotate(360deg)}}
 
 .now-title{
  font-size:23px;font-weight:bold;
@@ -209,12 +281,10 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 }
 .now-artist{color:var(--muted);margin-top:8px;font-size:15px}
 
-#playerContent{
- margin:18px 0;
-}
+#playerContent{margin:18px 0}
 #playerContent iframe{
- width:100%;border:0;border-radius:14px;
- background:#000;
+ width:100%;max-width:360px;height:203px;
+ border:0;border-radius:14px;background:#000;
 }
 #playerContent audio{width:100%;margin-top:10px}
 
@@ -230,28 +300,6 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  width:70px;height:70px;font-size:27px;
 }
 
-.lyrics-box{
- margin-top:25px;padding:18px;
- border:1px solid var(--border);
- background:#ffffff0b;border-radius:18px;
- text-align:left;
-}
-.lyrics-heading{
- text-align:center;font-size:18px;font-weight:bold;
- margin-bottom:12px;
-}
-.lyrics-display{
- white-space:pre-wrap;line-height:1.9;
- text-align:center;color:#ddd;
- font-size:16px;min-height:50px;
- overflow-wrap:anywhere;
-}
-.lyrics-empty{
- color:#888;text-align:center;font-size:13px;
- padding:12px 0;
-}
-.lyrics-editor{margin-top:15px}
-.lyrics-editor textarea{min-height:110px}
 .player-source-note{
  color:#888;font-size:11px;text-align:center;
  margin-top:12px;line-height:1.5;
@@ -264,13 +312,22 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  .song-actions button{min-width:calc(50% - 8px)}
  #playerScreen{padding-left:15px;padding-right:15px}
  .record{width:min(72vw,270px);height:min(72vw,270px)}
+ .splash-record{width:165px;height:165px}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
+<div id="splashScreen">
+ <div class="splash-record">
+  <div class="splash-label">MY MUSIC</div>
+ </div>
+ <div class="splash-title">MY MUSIC</div>
+ <div class="splash-subtitle">TWOJA MUZYKA</div>
+</div>
+
+<div class="container">
 <header>
  <div class="logo">MY MUSIC</div>
  <div class="subtitle">Twoja muzyka. Twoja biblioteka.</div>
@@ -330,131 +387,133 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <footer>MY MUSIC • Twoja prywatna biblioteka muzyczna</footer>
 </div>
 
-<!-- WYBÓR MOTYWU -->
-
 <div id="themeOverlay" class="overlay hidden">
  <div class="theme-box">
   <h2>Wybierz wygląd MY MUSIC</h2>
-  <p class="note">Masz do wyboru 25 motywów.</p>
+  <p class="note">100 motywów do wyboru.</p>
   <div id="themeGrid" class="theme-grid"></div>
   <button onclick="closeThemes()">Zapisz wygląd</button>
  </div>
 </div>
 
-<!-- PEŁNOEKRANOWY ODTWARZACZ -->
-
 <div id="playerScreen" class="hidden">
  <div class="player-inner">
-
   <div class="player-top">
    <button class="close-player" onclick="closePlayer()" aria-label="Zamknij">⌄</button>
    <div class="player-label">Teraz odtwarzane</div>
-   <button class="close-player" onclick="toggleLyricsEditor()" aria-label="Edytuj tekst">♪</button>
+   <div style="width:43px"></div>
   </div>
 
   <div class="record-area">
    <div id="record" class="record">
-    <div class="record-label">MY MUSIC</div>
+    <div class="record-shine"></div>
+    <div id="recordTitle" class="record-label">Tytuł piosenki</div>
     <div class="record-hole"></div>
    </div>
   </div>
 
   <div id="playerTitle" class="now-title">Tytuł piosenki</div>
   <div id="playerArtist" class="now-artist">Wykonawca</div>
-
   <div id="playerContent"></div>
 
   <div class="player-controls">
    <button class="secondary" onclick="playPrevious()" aria-label="Poprzednia">⏮</button>
-   <button id="playPauseButton" class="main-control" onclick="togglePlayback()" aria-label="Odtwarzaj lub pauzuj">Ⅱ</button>
+   <button id="playPauseButton" class="main-control" onclick="togglePlayback()" aria-label="Odtwarzaj lub pauzuj">▶</button>
    <button class="secondary" onclick="playNext()" aria-label="Następna">⏭</button>
-  </div>
-
-  <div class="lyrics-box">
-   <div class="lyrics-heading">Tekst piosenki</div>
-   <div id="lyricsDisplay" class="lyrics-display">
-    <div class="lyrics-empty">Nie dodano jeszcze tekstu.</div>
-   </div>
-
-   <div id="lyricsEditor" class="lyrics-editor hidden">
-    <textarea id="lyricsInput" placeholder="Wklej tutaj tekst piosenki..."></textarea>
-    <button onclick="saveLyrics()">Zapisz tekst</button>
-    <button class="secondary" onclick="toggleLyricsEditor()">Anuluj</button>
-   </div>
   </div>
 
   <div class="player-source-note">
    Dźwięk jest odtwarzany przez YouTube, Spotify lub plik z urządzenia.
-   Sterowanie odtwarzaniem może zależeć od wybranego źródła.
   </div>
-
  </div>
 </div>
 
 <script>
+ 
 const STORAGE_KEY="mymusic";
-let songs=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+
+let songs=[];
+try{
+ songs=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+ if(!Array.isArray(songs))songs=[];
+}catch(e){songs=[];}
+
 let currentFilter="all";
 let currentAudioUrl=null;
 let currentAudio=null;
 let currentSongId=null;
+let youtubePlayer=null;
+let youtubeReady=false;
+let currentPlaying=false;
+let dbPromise=null;
 
-const themes={
- purple:{name:"Purple",a:"#a855f7",b:"#d946ef",bg1:"#100b20",bg2:"#21103b"},
- ocean:{name:"Ocean",a:"#168cff",b:"#06b6d4",bg1:"#071522",bg2:"#102e49"},
- red:{name:"Red",a:"#ef4444",b:"#f97316",bg1:"#1b090d",bg2:"#43131d"},
- forest:{name:"Forest",a:"#22c55e",b:"#84cc16",bg1:"#07170e",bg2:"#12351d"},
- pink:{name:"Pink",a:"#ec4899",b:"#f472b6",bg1:"#1d0b19",bg2:"#421632"},
- gold:{name:"Gold",a:"#eab308",b:"#f59e0b",bg1:"#191407",bg2:"#40300b"},
- aqua:{name:"Aqua",a:"#06b6d4",b:"#2dd4bf",bg1:"#06191b",bg2:"#104044"},
- sunset:{name:"Sunset",a:"#f97316",b:"#fb7185",bg1:"#1c0c0a",bg2:"#492014"},
- silver:{name:"Silver",a:"#94a3b8",b:"#e2e8f0",bg1:"#101318",bg2:"#303743"},
- galaxy:{name:"Galaxy",a:"#8b5cf6",b:"#6366f1",bg1:"#09091e",bg2:"#241b50"},
- midnight:{name:"Midnight",a:"#3b82f6",b:"#818cf8",bg1:"#050816",bg2:"#151d40"},
- cherry:{name:"Cherry",a:"#e11d48",b:"#fb7185",bg1:"#200812",bg2:"#4a1025"},
- lavender:{name:"Lavender",a:"#a78bfa",b:"#c4b5fd",bg1:"#171027",bg2:"#352052"},
- emerald:{name:"Emerald",a:"#10b981",b:"#34d399",bg1:"#061b16",bg2:"#104333"},
- ice:{name:"Ice",a:"#38bdf8",b:"#bae6fd",bg1:"#071722",bg2:"#16445a"},
- coffee:{name:"Coffee",a:"#c08457",b:"#eab98b",bg1:"#160e0a",bg2:"#382316"},
- neon:{name:"Neon",a:"#d0ff00",b:"#00e5ff",bg1:"#090e16",bg2:"#1b2634"},
- oceanic:{name:"Deep Sea",a:"#0ea5e9",b:"#2563eb",bg1:"#061323",bg2:"#0c3150"},
- coral:{name:"Coral",a:"#fb7185",b:"#fdba74",bg1:"#1d1011",bg2:"#492324"},
- mint:{name:"Mint",a:"#2dd4bf",b:"#a3e635",bg1:"#071814",bg2:"#164034"},
- violet:{name:"Violet",a:"#7c3aed",b:"#db2777",bg1:"#10051e",bg2:"#35104c"},
- bronze:{name:"Bronze",a:"#d97706",b:"#fbbf24",bg1:"#1b1005",bg2:"#49300e"},
- sky:{name:"Sky",a:"#0ea5e9",b:"#a5f3fc",bg1:"#071724",bg2:"#17415a"},
- berry:{name:"Berry",a:"#be185d",b:"#9333ea",bg1:"#190819",bg2:"#41133e"},
- arctic:{name:"Arctic",a:"#67e8f9",b:"#818cf8",bg1:"#07121d",bg2:"#1a3150"}
+const root=document.documentElement;
+
+/* 100 MOTYWÓW */
+
+const themes={};
+
+const themeNames=[
+ "Ruby","Ocean","Galaxy","Forest","Sunset",
+ "Lavender","Ice","Neon","Rose","Emerald"
+];
+
+for(let i=0;i<100;i++){
+ const hue=(i*3.6)%360;
+ const hue2=(hue+38)%360;
+ const key="theme"+(i+1);
+
+ themes[key]={
+  name:themeNames[i%10]+" "+String(i+1).padStart(2,"0"),
+  a:`hsl(${hue},85%,62%)`,
+  b:`hsl(${hue2},85%,62%)`,
+  bg1:`hsl(${hue},45%,7%)`,
+  bg2:`hsl(${hue2},45%,17%)`
+ };
+}
+
+themes.purple={
+ name:"Purple",
+ a:"#a855f7",b:"#d946ef",
+ bg1:"#100b20",bg2:"#21103b"
 };
 
 let selectedTheme=localStorage.getItem("mymusic-theme")||"purple";
 
 function applyTheme(key){
  const t=themes[key]||themes.purple;
- const root=document.documentElement;
+
  root.style.setProperty("--accent",t.a);
  root.style.setProperty("--accent2",t.b);
  root.style.setProperty("--bg1",t.bg1);
  root.style.setProperty("--bg2",t.bg2);
+
  document.getElementById("themeColor").content=t.bg1;
+
  selectedTheme=key;
  localStorage.setItem("mymusic-theme",key);
+
  renderThemeOptions();
 }
 
 function renderThemeOptions(){
  const grid=document.getElementById("themeGrid");
  if(!grid)return;
+
  grid.replaceChildren();
 
  Object.entries(themes).forEach(([key,t])=>{
   const button=document.createElement("button");
-  button.className="theme-option"+(selectedTheme===key?" selected":"");
+
+  button.className="theme-option"+
+   (selectedTheme===key?" selected":"");
+
   button.onclick=()=>applyTheme(key);
 
   const dot=document.createElement("span");
   dot.className="theme-dot";
-  dot.style.background=`linear-gradient(135deg,${t.a},${t.b})`;
+  dot.style.background=
+   `linear-gradient(135deg,${t.a},${t.b})`;
 
   const name=document.createElement("span");
   name.textContent=t.name;
@@ -465,12 +524,14 @@ function renderThemeOptions(){
 }
 
 function openThemes(){
- document.getElementById("themeOverlay").classList.remove("hidden");
+ document.getElementById("themeOverlay")
+  .classList.remove("hidden");
  renderThemeOptions();
 }
 
 function closeThemes(){
- document.getElementById("themeOverlay").classList.add("hidden");
+ document.getElementById("themeOverlay")
+  .classList.add("hidden");
 }
 
 if(!themes[selectedTheme])selectedTheme="purple";
@@ -480,54 +541,103 @@ if(!localStorage.getItem("mymusic-theme")){
  openThemes();
 }
 
+/* ANIMACJA STARTOWA */
+
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  document.getElementById("splashScreen")
+   ?.classList.add("hide");
+ },1900);
+});
+
+/* ZAPIS BIBLIOTEKI */
+
 function saveSongs(){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(songs));
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(songs));
+ }catch(e){
+  alert("Nie udało się zapisać biblioteki.");
+ }
 }
 
 function makeId(){
- return Date.now().toString(36)+Math.random().toString(36).slice(2);
+ return Date.now().toString(36)+
+  Math.random().toString(36).slice(2);
 }
 
-let dbPromise=new Promise((resolve,reject)=>{
- const request=indexedDB.open("MyMusicFiles",1);
- request.onupgradeneeded=()=>request.result.createObjectStore("audio",{keyPath:"id"});
- request.onsuccess=()=>resolve(request.result);
- request.onerror=()=>reject(request.error);
-});
+/* BAZA PLIKÓW AUDIO */
+
+function getDatabase(){
+ if(!dbPromise){
+  dbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open("MyMusicFiles",1);
+
+   request.onupgradeneeded=()=>{
+    const db=request.result;
+    if(!db.objectStoreNames.contains("audio")){
+     db.createObjectStore("audio",{keyPath:"id"});
+    }
+   };
+
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error);
+  });
+ }
+ return dbPromise;
+}
 
 async function saveAudio(id,file){
- const db=await dbPromise;
+ const db=await getDatabase();
+
  return new Promise((resolve,reject)=>{
   const tx=db.transaction("audio","readwrite");
   tx.objectStore("audio").put({id,blob:file});
+
   tx.oncomplete=resolve;
   tx.onerror=()=>reject(tx.error);
  });
 }
 
 async function getAudio(id){
- const db=await dbPromise;
+ const db=await getDatabase();
+
  return new Promise((resolve,reject)=>{
   const tx=db.transaction("audio","readonly");
-  const req=tx.objectStore("audio").get(id);
-  req.onsuccess=()=>resolve(req.result?.blob);
-  req.onerror=()=>reject(req.error);
+  const request=tx.objectStore("audio").get(id);
+
+  request.onsuccess=()=>resolve(request.result?.blob);
+  request.onerror=()=>reject(request.error);
  });
 }
 
 async function deleteAudio(id){
- const db=await dbPromise;
- const tx=db.transaction("audio","readwrite");
- tx.objectStore("audio").delete(id);
+ const db=await getDatabase();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("audio","readwrite");
+  tx.objectStore("audio").delete(id);
+
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
 }
+
+/* ROZPOZNAWANIE LINKÓW */
 
 function getPlatform(url){
  try{
   const u=new URL(url);
   const host=u.hostname.replace("www.","");
-  if(host==="youtu.be"||host.endsWith("youtube.com"))return "youtube";
-  if(host==="open.spotify.com")return "spotify";
+
+  if(host==="youtu.be"||host.endsWith("youtube.com")){
+   return "youtube";
+  }
+
+  if(host==="open.spotify.com"){
+   return "spotify";
+  }
  }catch(e){}
+
  return null;
 }
 
@@ -535,104 +645,405 @@ function getYouTubeId(url){
  try{
   const u=new URL(url);
   const host=u.hostname.replace("www.","");
-  if(host==="youtu.be")return u.pathname.split("/")[1]||null;
+
+  if(host==="youtu.be"){
+   return u.pathname.split("/")[1]||null;
+  }
+
   if(host.endsWith("youtube.com")){
-   if(u.pathname==="/watch")return u.searchParams.get("v");
+   if(u.pathname==="/watch"){
+    return u.searchParams.get("v");
+   }
+
    const parts=u.pathname.split("/");
-   const i=parts.findIndex(x=>["embed","shorts","live"].includes(x));
+   const i=parts.findIndex(x=>
+    ["embed","shorts","live"].includes(x)
+   );
+
    if(i>=0)return parts[i+1]||null;
   }
  }catch(e){}
+
  return null;
 }
 
 function getSpotifyId(url){
  try{
   const u=new URL(url);
-  if(u.hostname.replace("www.","")!=="open.spotify.com")return null;
+
+  if(u.hostname.replace("www.","")!=="open.spotify.com"){
+   return null;
+  }
+
   const parts=u.pathname.split("/").filter(Boolean);
-  if(parts[0]==="track"&&parts[1])return parts[1];
+
+  if(parts[0]==="track"&&parts[1]){
+   return parts[1];
+  }
  }catch(e){}
+
  return null;
 }
+
+/* ROZPOZNAWANIE TYTUŁU */
 
 async function recognizeSong(){
  const url=document.getElementById("songUrl").value.trim();
  const platform=getPlatform(url);
- if(!platform){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
+
+ if(!platform){
+  alert("Wklej prawidłowy link YouTube lub Spotify.");
+  return;
+ }
+
  try{
-  let api=platform==="youtube"
-   ?"https://www.youtube.com/oembed?url="+encodeURIComponent(url)+"&format=json"
-   :"https://open.spotify.com/oembed?url="+encodeURIComponent(url);
+  const api=platform==="youtube"
+   ?"https://www.youtube.com/oembed?url="+
+    encodeURIComponent(url)+"&format=json"
+   :"https://open.spotify.com/oembed?url="+
+    encodeURIComponent(url);
+
   const response=await fetch(api);
+
   if(!response.ok)throw new Error();
+
   const data=await response.json();
-  document.getElementById("songTitle").value=data.title||"";
-  document.getElementById("songArtist").value=data.author_name||"";
+
+  document.getElementById("songTitle").value=
+   data.title||"";
+
+  document.getElementById("songArtist").value=
+   data.author_name||"";
+
   alert("Uzupełniono informacje o piosence.");
  }catch(e){
-  alert("Nie udało się rozpoznać utworu. Możesz wpisać dane ręcznie.");
+  alert("Nie udało się rozpoznać utworu. Wpisz dane ręcznie.");
  }
 }
+
+/* DODAWANIE PIOSENEK */
 
 function addSong(){
  const url=document.getElementById("songUrl").value.trim();
  const title=document.getElementById("songTitle").value.trim();
  const artist=document.getElementById("songArtist").value.trim();
- if(!getPlatform(url)){alert("Wklej prawidłowy link YouTube lub Spotify.");return}
- if(!title){alert("Wpisz tytuł piosenki.");return}
- songs.push({id:makeId(),title,artist,url,type:getPlatform(url),favorite:false,lyrics:""});
+ const type=getPlatform(url);
+
+ if(!type){
+  alert("Wklej prawidłowy link YouTube lub Spotify.");
+  return;
+ }
+
+ if(type==="youtube"&&!getYouTubeId(url)){
+  alert("Nie udało się odczytać identyfikatora YouTube.");
+  return;
+ }
+
+ if(type==="spotify"&&!getSpotifyId(url)){
+  alert("Wklej link do konkretnego utworu Spotify.");
+  return;
+ }
+
+ if(!title){
+  alert("Wpisz tytuł piosenki.");
+  return;
+ }
+
+ songs.push({
+  id:makeId(),
+  title,
+  artist,
+  url,
+  type,
+  favorite:false
+ });
+
  saveSongs();
+
  document.getElementById("songUrl").value="";
  document.getElementById("songTitle").value="";
  document.getElementById("songArtist").value="";
+
  renderSongs();
  alert("Dodano piosenkę do biblioteki.");
 }
 
 async function addMP3(){
  const file=document.getElementById("mp3File").files[0];
- if(!file){alert("Najpierw wybierz plik audio.");return}
- if(!file.type.startsWith("audio/")){alert("To nie jest plik audio.");return}
+
+ if(!file){
+  alert("Najpierw wybierz plik audio.");
+  return;
+ }
+
+ if(!file.type.startsWith("audio/")){
+  alert("To nie jest plik audio.");
+  return;
+ }
+
  const id=makeId();
+
  try{
   await saveAudio(id,file);
-  songs.push({id,title:file.name.replace(/\.[^/.]+$/,""),artist:"Plik z urządzenia",type:"mp3",favorite:false,lyrics:""});
+
+  songs.push({
+   id,
+   title:file.name.replace(/\.[^/.]+$/,""),
+   artist:"Plik z urządzenia",
+   type:"mp3",
+   favorite:false
+  });
+
   saveSongs();
+
   document.getElementById("mp3File").value="";
   renderSongs();
+
   alert("Dodano plik do biblioteki.");
  }catch(e){
-  alert("Nie udało się zapisać pliku. Sprawdź wolne miejsce w pamięci.");
+  alert("Nie udało się zapisać pliku. Sprawdź wolne miejsce.");
  }
 }
 
+/* LISTA PIOSENEK */
+
 function setFilter(filter){
  currentFilter=filter;
- document.getElementById("allFilter").className=filter==="all"?"active-filter":"secondary";
- document.getElementById("favFilter").className=filter==="favorites"?"active-filter":"secondary";
+
+ document.getElementById("allFilter").className=
+  filter==="all"?"active-filter":"secondary";
+
+ document.getElementById("favFilter").className=
+  filter==="favorites"?"active-filter":"secondary";
+
  renderSongs();
 }
 
 function toggleFavorite(id){
  const song=songs.find(s=>s.id===id);
  if(!song)return;
+
  song.favorite=!song.favorite;
  saveSongs();
  renderSongs();
 }
 
+function renderSongs(){
+ const list=document.getElementById("songList");
+ const search=document.getElementById("searchInput")
+  .value.trim().toLowerCase();
+
+ list.replaceChildren();
+
+ const filtered=songs.filter(song=>{
+  const matchesFilter=
+   currentFilter==="all"||song.favorite;
+
+  const matchesSearch=
+   (song.title+" "+(song.artist||""))
+    .toLowerCase().includes(search);
+
+  return matchesFilter&&matchesSearch;
+ });
+
+ document.getElementById("totalCount").textContent=
+  songs.length;
+
+ document.getElementById("favCount").textContent=
+  songs.filter(s=>s.favorite).length;
+
+ if(filtered.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=songs.length===0
+   ?"Twoja biblioteka jest jeszcze pusta."
+   :"Nie znaleziono piosenek.";
+  list.appendChild(empty);
+  return;
+ }
+
+ filtered.forEach(song=>{
+  const card=document.createElement("div");
+  card.className="song";
+
+  const title=document.createElement("div");
+  title.className="song-title";
+  title.textContent=song.title;
+
+  const artist=document.createElement("div");
+  artist.className="song-artist";
+  artist.textContent=song.artist||"Nieznany wykonawca";
+
+  const actions=document.createElement("div");
+  actions.className="song-actions";
+
+  const play=document.createElement("button");
+  play.textContent="▶ Odtwórz";
+  play.onclick=()=>playSong(song.id);
+
+  const fav=document.createElement("button");
+  fav.className="secondary";
+  fav.textContent=song.favorite?"★ Ulubione":"☆ Ulubione";
+  fav.onclick=()=>toggleFavorite(song.id);
+
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Usuń";
+  remove.onclick=()=>removeSong(song.id);
+
+  actions.append(play,fav,remove);
+  card.append(title,artist,actions);
+  list.appendChild(card);
+ });
+}
+
 async function removeSong(id){
  const song=songs.find(s=>s.id===id);
  if(!song)return;
- if(!confirm("Czy na pewno chcesz usunąć tę piosenkę?"))return;
- if(song.type==="mp3")await deleteAudio(id);
+
+ if(!confirm("Czy na pewno chcesz usunąć tę piosenkę?")){
+  return;
+ }
+
+ if(song.type==="mp3"){
+  try{await deleteAudio(id);}catch(e){}
+ }
+
  songs=songs.filter(s=>s.id!==id);
  saveSongs();
  renderSongs();
- if(currentSongId===id)closePlayer();
+
+ if(currentSongId===id){
+  closePlayer();
+ }
 }
 
+/* WYSZUKIWANIE ONLINE */
+
+function onlineSearch(platform){
+ const query=document.getElementById("searchInput")
+  .value.trim();
+
+ if(!query){
+  alert("Najpierw wpisz tytuł lub wykonawcę.");
+  return;
+ }
+
+ const url=platform==="youtube"
+  ?"https://www.youtube.com/results?search_query="
+  :"https://open.spotify.com/search/";
+
+ window.open(url+encodeURIComponent(query),"_blank");
+}
+
+/* ODTWARZACZ YOUTUBE */
+
+let youtubeApiPromise=null;
+
+function loadYouTubeAPI(){
+ if(window.YT&&window.YT.Player){
+  return Promise.resolve();
+ }
+
+ if(youtubeApiPromise)return youtubeApiPromise;
+
+ youtubeApiPromise=new Promise((resolve,reject)=>{
+  const oldCallback=window.onYouTubeIframeAPIReady;
+
+  window.onYouTubeIframeAPIReady=()=>{
+   if(typeof oldCallback==="function")oldCallback();
+   resolve();
+  };
+
+  const script=document.createElement("script");
+  script.src="https://www.youtube.com/iframe_api";
+  script.onerror=()=>{
+   youtubeApiPromise=null;
+   reject(new Error("Nie udało się załadować YouTube."));
+  };
+
+  document.head.appendChild(script);
+ });
+
+ return youtubeApiPromise;
+}
+
+function setPlaying(playing){
+ currentPlaying=playing;
+
+ document.getElementById("record")
+  .classList.toggle("playing",playing);
+
+ document.getElementById("playPauseButton").textContent=
+  playing?"Ⅱ":"▶";
+}
+
+async function startYouTube(videoId){
+ const content=document.getElementById("playerContent");
+ content.replaceChildren();
+
+ const host=document.createElement("div");
+ host.id="youtubePlayerHost";
+ content.appendChild(host);
+
+ await loadYouTubeAPI();
+
+ youtubePlayer=new YT.Player("youtubePlayerHost",{
+  width:"360",
+  height:"203",
+  videoId,
+  playerVars:{
+   autoplay:1,
+   controls:1,
+   playsinline:1,
+   rel:0
+  },
+  events:{
+   onReady:event=>{
+    event.target.playVideo();
+   },
+   onStateChange:event=>{
+    if(event.data===YT.PlayerState.PLAYING){
+     setPlaying(true);
+    }else if(
+     event.data===YT.PlayerState.PAUSED||
+     event.data===YT.PlayerState.ENDED
+    ){
+     setPlaying(false);
+    }
+   },
+   onError:()=>{
+    setPlaying(false);
+    alert("Nie udało się odtworzyć tego filmu.");
+   }
+  }
+ });
+}
+
+/* ZATRZYMYWANIE POPRZEDNIEGO ODTWARZANIA */
+
+function stopCurrentAudio(){
+ if(currentAudio){
+  currentAudio.pause();
+  currentAudio.src="";
+  currentAudio=null;
+ }
+
+ if(currentAudioUrl){
+  URL.revokeObjectURL(currentAudioUrl);
+  currentAudioUrl=null;
+ }
+
+ if(youtubePlayer){
+  try{youtubePlayer.destroy();}catch(e){}
+  youtubePlayer=null;
+ }
+
+ document.getElementById("playerContent").replaceChildren();
+ setPlaying(false);
+}
+
+/* ODTWARZANIE PIOSENKI */
 
 async function playSong(id){
  const song=songs.find(s=>s.id===id);
@@ -641,4 +1052,157 @@ async function playSong(id){
  stopCurrentAudio();
  currentSongId=id;
 
- const screen=d
+ document.getElementById("playerScreen")
+  .classList.remove("hidden");
+
+ document.getElementById("playerTitle").textContent=
+  song.title;
+
+ document.getElementById("playerArtist").textContent=
+  song.artist||"Nieznany wykonawca";
+
+ document.getElementById("recordTitle").textContent=
+  song.title;
+
+ document.getElementById("playPauseButton").textContent="Ⅱ";
+
+ try{
+  if(song.type==="youtube"){
+   const videoId=getYouTubeId(song.url);
+   if(!videoId)throw new Error("Nieprawidłowy link YouTube.");
+
+   await startYouTube(videoId);
+  }
+
+  else if(song.type==="spotify"){
+   const spotifyId=getSpotifyId(song.url);
+   if(!spotifyId)throw new Error("Nieprawidłowy link Spotify.");
+
+   const iframe=document.createElement("iframe");
+   iframe.src=
+    "https://open.spotify.com/embed/track/"+spotifyId+
+    "?utm_source=generator";
+
+   iframe.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+   iframe.height="203";
+   iframe.title="Odtwarzacz Spotify";
+
+   document.getElementById("playerContent").appendChild(iframe);
+   setPlaying(false);
+  }
+
+  else if(song.type==="mp3"){
+   const blob=await getAudio(id);
+
+   if(!blob)throw new Error("Nie znaleziono pliku audio.");
+
+   currentAudioUrl=URL.createObjectURL(blob);
+   currentAudio=new Audio(currentAudioUrl);
+
+   currentAudio.onplay=()=>setPlaying(true);
+   currentAudio.onpause=()=>setPlaying(false);
+   currentAudio.onended=()=>{
+    setPlaying(false);
+    playNext();
+   };
+
+   document.getElementById("playerContent")
+    .appendChild(currentAudio);
+
+   await currentAudio.play();
+  }
+ }catch(e){
+  setPlaying(false);
+  alert(e.message||"Nie udało się odtworzyć piosenki.");
+ }
+}
+
+/* PAUZA I WZNOWIENIE */
+
+function togglePlayback(){
+ if(!currentSongId)return;
+
+ const song=songs.find(s=>s.id===currentSongId);
+ if(!song)return;
+
+ if(song.type==="youtube"&&youtubePlayer){
+  try{
+   if(currentPlaying){
+    youtubePlayer.pauseVideo();
+   }else{
+    youtubePlayer.playVideo();
+   }
+  }catch(e){}
+ }
+
+ else if(song.type==="mp3"&&currentAudio){
+  if(currentAudio.paused){
+   currentAudio.play().catch(()=>{});
+  }else{
+   currentAudio.pause();
+  }
+ }
+
+ else if(song.type==="spotify"){
+  alert("Sterowanie Spotify odbywa się w odtwarzaczu Spotify poniżej.");
+ }
+}
+
+/* POPRZEDNIA I NASTĘPNA */
+
+function playNext(){
+ if(!songs.length)return;
+
+ let index=songs.findIndex(s=>s.id===currentSongId);
+ index=(index+1)%songs.length;
+
+ playSong(songs[index].id);
+}
+
+function playPrevious(){
+ if(!songs.length)return;
+
+ let index=songs.findIndex(s=>s.id===currentSongId);
+ index=index<=0?songs.length-1:index-1;
+
+ playSong(songs[index].id);
+}
+
+/* ZAMYKANIE ODTWARZACZA */
+
+function closePlayer(){
+ stopCurrentAudio();
+
+ currentSongId=null;
+
+ document.getElementById("playerScreen")
+  .classList.add("hidden");
+}
+
+/* AKTUALIZACJA APLIKACJI */
+
+async function updateApp(){
+ if("serviceWorker" in navigator){
+  try{
+   const registration=await navigator.serviceWorker.getRegistration();
+
+   if(registration){
+    await registration.update();
+   }
+  }catch(e){}
+ }
+
+ location.reload();
+}
+
+/* START */
+
+renderSongs();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(()=>{});
+ });
+ }
+ 
