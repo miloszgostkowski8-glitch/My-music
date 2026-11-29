@@ -540,82 +540,20 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
 <div class="version-label">WERSJA: BETA</div>
 
-<!-- ANIMACJA STARTOWA -->
+<!-- ANIMACJA STARTOWA-
 
-<div id="splashScreen">
- <div class="splash-record">
-  <div class="splash-label">MY MUSIC</div>
- </div>
- <div class="splash-title">MY MUSIC</div>
- <div class="splash-subtitle">TWOJA MUZYKA</div>
-</div>
+function hideSplash(){
+ const splash=document.getElementById("splashScreen");
+ if(!splash)return;
 
-<div class="container">
+ splash.classList.add("hide");
 
-<header>
- <div class="logo">MY MUSIC</div>
- <div class="subtitle">Twoja muzyka. Twoja biblioteka.</div>
- <div class="top-buttons">
-  <button class="secondary" onclick="openThemes()">Zmień wygląd</button>
- </div>
-</header>
+ setTimeout(()=>{
+  splash.remove();
+ },800);
+}
 
-<div id="updateNotice" class="panel hidden">
- <strong>Dostępna jest nowa wersja MY MUSIC!</strong>
- <p class="note">Zaktualizuj aplikację, aby korzystać z najnowszych zmian.</p>
- <button onclick="updateApp()">Aktualizuj teraz</button>
-</div>
-
-<div class="stats">
- <div class="stat">
-  <strong id="totalCount">0</strong>
-  <span>WSZYSTKIE</span>
- </div>
- <div class="stat">
-  <strong id="favCount">0</strong>
-  <span>ULUBIONE</span>
- </div>
-</div>
-
-<section class="panel">
- <h2>Dodaj piosenkę przez link</h2>
- <input id="songUrl" placeholder="Wklej link YouTube lub Spotify">
- <div class="row">
-  <input id="songTitle" placeholder="Tytuł piosenki">
-  <input id="songArtist" placeholder="Wykonawca">
- </div>
- <button onclick="recognizeSong()">Rozpoznaj piosenkę</button>
- <button onclick="addSong()">Dodaj do biblioteki</button>
- <p class="note">Możesz wkleić link z YouTube lub Spotify.</p>
-</section>
-
-<section class="panel">
- <h2>Dodaj własny plik MP3</h2>
- <input type="file" id="mp3File" accept="audio/*">
- <button onclick="addMP3()">Dodaj plik do biblioteki</button>
- <p class="note">Pliki są przechowywane w pamięci tej przeglądarki na tym urządzeniu.</p>
-</section>
-
-<section class="panel">
- <h2>Wyszukaj muzykę</h2>
- <input id="searchInput" placeholder="Wpisz tytuł lub wykonawcę..." oninput="renderSongs()">
- <div class="row">
-  <button onclick="onlineSearch('youtube')">Szukaj na YouTube</button>
-  <button onclick="onlineSearch('spotify')">Szukaj na Spotify</button>
- </div>
-</section>
-
-<section class="panel">
- <h2>Twoja biblioteka</h2>
- <div class="row">
-  <button id="allFilter" class="active-filter" onclick="setFilter('all')">Wszystkie</button>
-  <button id="favFilter" class="secondary" onclick="setFilter('favorites')">Ulubione</button>
- </div>
- <div id="songList"></div>
-</section>
-
-<footer>MY MUSIC • Twoja prywatna biblioteka muzyczna</footer>
-</div>
+setTimeout(hideSplash,2500);
 
 <!-- WYBÓR MOTYWU -->
 
