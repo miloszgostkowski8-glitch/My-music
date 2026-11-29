@@ -9,7 +9,6 @@ const FILES = [
   "./icon-192.png",
   "./icon-512.png"
 ];
-;
 
 self.addEventListener("install", event => {
   event.waitUntil(
