@@ -633,6 +633,7 @@ async function removeSong(id){
  if(currentSongId===id)closePlayer();
 }
 
+
 async function playSong(id){
  const song=songs.find(s=>s.id===id);
  if(!song)return;
@@ -640,4 +641,201 @@ async function playSong(id){
  stopCurrentAudio();
  currentSongId=id;
 
- const screen=do
+ const screen=document.getElementById("playerScreen");
+ const content=document.getElementById("playerContent");
+
+ document.getElementById("playerTitle").textContent=song.title;
+ document.getElementById("playerArtist").textContent=song.artist||"";
+ content.replaceChildren();
+
+ const record=document.getElementById("record");
+ record.classList.remove("playing");
+
+ if(currentAudioUrl){
+  URL.revokeObjectURL(currentAudioUrl);
+  currentAudioUrl=null;
+ }
+
+ if(song.type==="youtube"){
+  const videoId=getYouTubeId(song.url);
+  if(!videoId){alert("Nieprawidłowy link YouTube.");return}
+
+  const iframe=document.createElement("iframe");
+  iframe.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(videoId)+"?autoplay=1";
+  iframe.height="225";
+  iframe.allow="autoplay; encrypted-media; picture-in-picture";
+  iframe.allowFullscreen=true;
+  iframe.title="Odtwarzacz YouTube";
+  content.appendChild(iframe);
+
+ }else if(song.type==="spotify"){
+  const trackId=getSpotifyId(song.url);
+  if(!trackId){alert("Nieprawidłowy link Spotify.");return}
+
+  const iframe=document.createElement("iframe");
+  iframe.src="https://open.spotify.com/embed/track/"+encodeURIComponent(trackId);
+  iframe.height="152";
+  iframe.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.title="Odtwarzacz Spotify";
+  content.appendChild(iframe);
+
+ }else if(song.type==="mp3"){
+  try{
+   const blob=await getAudio(id);
+   if(!blob){alert("Nie znaleziono pliku audio.");return}
+
+   currentAudioUrl=URL.createObjectURL(blob);
+   currentAudio=new Audio(currentAudioUrl);
+   currentAudio.controls=true;
+   currentAudio.autoplay=true;
+   content.appendChild(currentAudio);
+
+   currentAudio.onplay=()=>record.classList.add("playing");
+   currentAudio.onpause=()=>record.classList.remove("playing");
+   currentAudio.onended=()=>record.classList.remove("playing");
+  }catch(e){
+   alert("Nie udało się odtworzyć pliku.");
+   return;
+  }
+ }
+
+ screen.classList.remove("hidden");
+ updateLyrics();
+}
+
+function stopCurrentAudio(){
+ if(currentAudio){
+  currentAudio.pause();
+  currentAudio=null;
+ }
+ if(currentAudioUrl){
+  URL.revokeObjectURL(currentAudioUrl);
+  currentAudioUrl=null;
+ }
+}
+
+function closePlayer(){
+ stopCurrentAudio();
+ currentSongId=null;
+ document.getElementById("playerContent").replaceChildren();
+ document.getElementById("playerScreen").classList.add("hidden");
+ document.getElementById("record").classList.remove("playing");
+}
+
+function togglePlayback(){
+ if(currentAudio){
+  if(currentAudio.paused)currentAudio.play();
+  else currentAudio.pause();
+  return;
+ }
+ alert("Steruj odtwarzaniem w osadzonym odtwarzaczu YouTube lub Spotify.");
+}
+
+function playNext(){
+ if(!songs.length)return;
+ const index=songs.findIndex(s=>s.id===currentSongId);
+ playSong(songs[(index+1)%songs.length].id);
+}
+
+function playPrevious(){
+ if(!songs.length)return;
+ const index=songs.findIndex(s=>s.id===currentSongId);
+ playSong(songs[(index-1+songs.length)%songs.length].id);
+}
+
+function toggleLyricsEditor(){
+ document.getElementById("lyricsEditor").classList.toggle("hidden");
+ const song=songs.find(s=>s.id===currentSongId);
+ document.getElementById("lyricsInput").value=song?.lyrics||"";
+}
+
+function updateLyrics(){
+ const song=songs.find(s=>s.id===currentSongId);
+ const display=document.getElementById("lyricsDisplay");
+ display.textContent=song?.lyrics||"Nie dodano jeszcze tekstu.";
+}
+
+function saveLyrics(){
+ const song=songs.find(s=>s.id===currentSongId);
+ if(!song)return;
+ song.lyrics=document.getElementById("lyricsInput").value;
+ saveSongs();
+ updateLyrics();
+ document.getElementById("lyricsEditor").classList.add("hidden");
+}
+
+function onlineSearch(platform){
+ const query=document.getElementById("searchInput").value.trim();
+ if(!query){alert("Wpisz tytuł lub wykonawcę.");return}
+ const url=platform==="youtube"
+  ?"https://www.youtube.com/results?search_query="
+  :"https://open.spotify.com/search/";
+ window.open(url+encodeURIComponent(query),"_blank");
+}
+
+function renderSongs(){
+ const list=document.getElementById("songList");
+ const query=document.getElementById("searchInput").value.toLowerCase().trim();
+
+ list.replaceChildren();
+
+ const filtered=songs.filter(song=>{
+  const matches=(song.title+" "+(song.artist||"")).toLowerCase().includes(query);
+  return matches&&(currentFilter==="all"||song.favorite);
+ });
+
+ document.getElementById("totalCount").textContent=songs.length;
+ document.getElementById("favCount").textContent=songs.filter(s=>s.favorite).length;
+
+ if(!filtered.length){
+  list.innerHTML='<div class="empty">Nie znaleziono piosenek.</div>';
+  return;
+ }
+
+ filtered.forEach(song=>{
+  const item=document.createElement("div");
+  item.className="song";
+
+  const title=document.createElement("div");
+  title.className="song-title";
+  title.textContent=song.title;
+
+  const artist=document.createElement("div");
+  artist.className="song-artist";
+  artist.textContent=song.artist||"Nieznany wykonawca";
+
+  const actions=document.createElement("div");
+  actions.className="song-actions";
+
+  const play=document.createElement("button");
+  play.textContent="Odtwórz";
+  play.onclick=()=>playSong(song.id);
+
+  const fav=document.createElement("button");
+  fav.className="secondary";
+  fav.textContent=song.favorite?"Usuń z ulubionych":"Ulubione";
+  fav.onclick=()=>toggleFavorite(song.id);
+
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Usuń";
+  remove.onclick=()=>removeSong(song.id);
+
+  actions.append(play,fav,remove);
+  item.append(title,artist,actions);
+  list.appendChild(item);
+ });
+}
+
+renderSongs();
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
+</body>
+</html>
+
+
+  
+
