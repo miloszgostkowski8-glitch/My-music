@@ -543,13 +543,17 @@ if(!localStorage.getItem("mymusic-theme")){
 
 /* ANIMACJA STARTOWA */
 
-window.addEventListener("load",()=>{
- setTimeout(()=>{
-  document.getElementById("splashScreen")
-   ?.classList.add("hide");
- },1900);
-});
+function hideSplash(){
+ const splash=document.getElementById("splashScreen");
 
+ if(splash){
+  splash.classList.add("hide");
+ }
+}
+
+setTimeout(hideSplash,1900);
+window.addEventListener("load",hideSplash,{once:true});
+ 
 /* ZAPIS BIBLIOTEKI */
 
 function saveSongs(){
@@ -1205,4 +1209,6 @@ if("serviceWorker" in navigator){
    .catch(()=>{});
  });
  }
- 
+ </script>
+</body>
+</html>
