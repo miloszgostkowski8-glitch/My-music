@@ -1,11 +1,10 @@
 
-const CACHE_NAME = "my-music-v4";
+const CACHE_NAME = "my-music-v6";
 
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg",
   "./icon-192.png",
   "./icon-512.png"
 ];
@@ -15,6 +14,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -53,15 +53,19 @@ self.addEventListener("fetch", event => {
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
-        .then(response => {
+        .then(async response => {
           if (response.ok) {
             const copy = response.clone();
-
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put("./index.html", copy)
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then(cache => cache.put("./index.html", copy))
+                .catch(() => {})
             );
           }
 
+          if (response.status >= 500) {
+            return await caches.match("./index.html") || response;
+          }
           return response;
         })
         .catch(async () => {
@@ -82,8 +86,10 @@ self.addEventListener("fetch", event => {
         if (response.ok) {
           const copy = response.clone();
 
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
+          event.waitUntil(
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(event.request, copy))
+              .catch(() => {})
           );
         }
 

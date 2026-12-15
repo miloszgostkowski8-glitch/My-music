@@ -1,6 +1,8 @@
 {
   "name": "MY MUSIC",
   "short_name": "MY MUSIC",
+  "description": "Prywatna biblioteka muzyczna z playlistami i lokalnym odtwarzaniem audio.",
+  "categories": ["music", "entertainment"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
