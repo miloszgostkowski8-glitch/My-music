@@ -7,6 +7,7 @@ Prywatna, instalowalna biblioteka muzyczna działająca w przeglądarce. Utwory 
 - Dotychczasowa biblioteka pozostaje w `localStorage` pod kluczem `mymusic`.
 - Pliki audio używają bazy `MyMusicFiles` i magazynu `audio` w IndexedDB.
 - Playlisty, historia i statystyki są zapisywane lokalnie w osobnych kluczach. Aplikacja nie wysyła ich na serwer.
+- Wyszukiwanie YouTube korzysta z YouTube Data API v3. Klucz należy ograniczyć do domeny aplikacji i tylko tej usługi; aplikacja przechowuje go lokalnie w przeglądarce, a nie w repozytorium.
 - Interfejs i lokalne pliki są dostępne offline po pierwszym poprawnym uruchomieniu. Utwory z YouTube i Spotify wymagają połączenia i mogą podlegać ograniczeniom dostawcy.
 
 ## Testy

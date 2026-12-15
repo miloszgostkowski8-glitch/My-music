@@ -144,11 +144,16 @@ function createAppHarness(initialStorage = {}) {
   const storage = new Map(Object.entries(initialStorage));
   const alerts = [];
   const audioInstances = [];
+  const fetchCalls = [];
+  const openedWindows = [];
   const elements = new Map();
   const indexedDB = createFakeIndexedDB();
   const controls = {
     failNextStorageWrite: false,
     confirmResult: true,
+    fetchImpl: null,
+    fetchCalls,
+    openedWindows,
   };
 
   const localStorage = {
@@ -162,6 +167,7 @@ function createAppHarness(initialStorage = {}) {
       }
       storage.set(key, String(value));
     },
+    removeItem(key) { storage.delete(key); },
   };
 
   const document = {
@@ -181,7 +187,8 @@ function createAppHarness(initialStorage = {}) {
 
   for (const id of [
     "countdownTimer", "splashScreen", "themeGrid", "themeOverlay", "songUrl",
-    "mp3File", "onlineInput", "searchInput", "songList", "totalCount", "favCount",
+    "mp3File", "onlineInput", "onlineResults", "youtubeApiKeyInput", "youtubeApiKeyStatus",
+    "searchInput", "songList", "totalCount", "favCount",
     "allFilter", "favFilter", "playerScreen", "nowPlaying", "playerArtist",
     "recordTitle", "record", "mediaFrame", "playPauseButton",
   ]) {
@@ -211,10 +218,14 @@ function createAppHarness(initialStorage = {}) {
     confirm: () => controls.confirmResult,
     console,
     document,
-    fetch: async () => ({
-      ok: true,
-      json: async () => ({ title: "Testowy utwór", author_name: "Testowy wykonawca" }),
-    }),
+    fetch: async (url, options) => {
+      fetchCalls.push({ url: String(url), options });
+      if (controls.fetchImpl) return controls.fetchImpl(url, options);
+      return {
+        ok: true,
+        json: async () => ({ title: "Testowy utwór", author_name: "Testowy wykonawca" }),
+      };
+    },
     indexedDB,
     localStorage,
     location: { origin: "http://localhost:5179" },
@@ -224,7 +235,7 @@ function createAppHarness(initialStorage = {}) {
     window: {
       indexedDB,
       addEventListener: (name, callback) => windowListeners.set(name, callback),
-      open() {},
+      open: (...args) => openedWindows.push(args),
     },
     URL,
     URLSearchParams,
@@ -241,6 +252,8 @@ function createAppHarness(initialStorage = {}) {
     indexedDB,
     storage,
     controls,
+    fetchCalls,
+    openedWindows,
     async ready() {
       await new Promise(resolve => setImmediate(resolve));
     },
@@ -437,6 +450,90 @@ test("YouTube links add once and favorites persist", async () => {
   input.value = "https://www.youtube.com/watch?v=AbCdEf12345";
   await app.context.addFromLink();
   assert.equal(vm.runInContext("songs.length", app.context), 1);
+});
+
+test("YouTube API key is stored locally and can be removed", async () => {
+  const app = createAppHarness();
+  await app.ready();
+  app.elements.get("youtubeApiKeyInput").value = "restricted-test-key";
+
+  assert.equal(app.context.saveYouTubeApiKey(), true);
+  assert.equal(app.storage.get("mymusic-youtube-api-key"), "restricted-test-key");
+  assert.equal(app.elements.get("youtubeApiKeyInput").value, "");
+  assert.match(app.elements.get("youtubeApiKeyStatus").textContent, /zapisany lokalnie/i);
+
+  app.context.clearYouTubeApiKey();
+  assert.equal(app.storage.has("mymusic-youtube-api-key"), false);
+});
+
+test("online YouTube search stays in the app and plays a selected result in its player", async () => {
+  const app = createAppHarness();
+  await app.ready();
+  app.context.localStorage.setItem("mymusic-youtube-api-key", "restricted-test-key");
+  app.controls.fetchImpl = async () => ({
+    ok: true,
+    json: async () => ({
+      items: [{
+        id: { videoId: "AbCdEf12345" },
+        snippet: {
+          title: "Found in app",
+          channelTitle: "Sample artist",
+          thumbnails: { medium: { url: "https://i.ytimg.com/vi/AbCdEf12345/mqdefault.jpg" } },
+        },
+      }],
+    }),
+  });
+  app.elements.get("onlineInput").value = "Sample song";
+
+  await app.context.onlineSearch();
+
+  assert.equal(app.fetchCalls.length, 1);
+  const request = app.fetchCalls[0];
+  const requestUrl = new URL(request.url);
+  assert.equal(requestUrl.hostname, "www.googleapis.com");
+  assert.equal(requestUrl.pathname, "/youtube/v3/search");
+  assert.equal(requestUrl.searchParams.get("q"), "Sample song");
+  assert.equal(requestUrl.searchParams.get("videoEmbeddable"), "true");
+  assert.equal(request.options.headers["X-Goog-Api-Key"], "restricted-test-key");
+  assert.equal(app.openedWindows.length, 0);
+
+  const row = app.elements.get("onlineResults").children[0];
+  assert.equal(row.children[1].children[0].textContent, "Found in app");
+  await row.children[2].children[0].onclick();
+  const savedSong = JSON.parse(app.storage.get("mymusic"))[0];
+  assert.equal(savedSong.videoId, "AbCdEf12345");
+  assert.equal(vm.runInContext("currentSongId", app.context), savedSong.id);
+  assert.match(app.elements.get("mediaFrame").innerHTML, /youtube-nocookie\.com\/embed\/AbCdEf12345/);
+  assert.equal(app.openedWindows.length, 0);
+});
+
+test("online YouTube search explains when no API key is configured", async () => {
+  const app = createAppHarness();
+  await app.ready();
+  app.elements.get("onlineInput").value = "Sample song";
+
+  await app.context.onlineSearch();
+
+  assert.equal(app.fetchCalls.length, 0);
+  assert.equal(app.openedWindows.length, 0);
+  assert.match(app.elements.get("onlineResults").children[0].textContent, /klucz YouTube Data API/i);
+});
+
+test("online YouTube search displays API errors without leaving the app", async () => {
+  const app = createAppHarness();
+  await app.ready();
+  app.context.localStorage.setItem("mymusic-youtube-api-key", "restricted-test-key");
+  app.controls.fetchImpl = async () => ({
+    ok: false,
+    status: 403,
+    json: async () => ({ error: { message: "API key is not authorized" } }),
+  });
+  app.elements.get("onlineInput").value = "Sample song";
+
+  await app.context.onlineSearch();
+
+  assert.match(app.elements.get("onlineResults").children[0].textContent, /API key is not authorized/);
+  assert.equal(app.openedWindows.length, 0);
 });
 
 test("existing library and theme preferences are loaded without replacing the legacy keys", async () => {

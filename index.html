@@ -186,6 +186,37 @@ header{text-align:center;margin:15px 0 22px}
  font-size:13px;
 }
 .song-actions .secondary{color:var(--text)}
+.online-result{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ padding:10px;
+ border:1px solid var(--border);
+ border-radius:14px;
+ background:#ffffff0b;
+}
+.online-result img{
+ width:112px;
+ aspect-ratio:16/9;
+ object-fit:cover;
+ border-radius:9px;
+ background:#0003;
+}
+.online-result-info{flex:1;min-width:0}
+.online-result-info strong{display:block;overflow-wrap:anywhere}
+.online-result-info small{display:block;margin-top:5px;color:var(--muted)}
+.online-result-actions{display:flex;gap:6px;flex-wrap:wrap}
+.api-key-settings{margin-top:12px;color:var(--muted);font-size:12px}
+.api-key-settings summary{cursor:pointer}
+.api-key-status{margin:8px 2px 0;color:var(--muted);font-size:11px}
+.api-key-settings .form-row{margin-top:8px}
+.api-key-settings input{min-width:0;flex:1}
+@media(max-width:520px){
+ .online-result{align-items:flex-start;flex-wrap:wrap}
+ .online-result img{width:90px}
+ .online-result-info{flex:1 1 calc(100% - 110px)}
+ .online-result-actions{width:100%;margin-left:auto}
+}
 .empty{
  padding:25px 10px;
  color:var(--muted);
@@ -486,10 +517,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <section class="panel">
   <h2 class="panel-title">Wyszukaj muzykę</h2>
   <div class="form-row">
-   <input id="onlineInput" placeholder="Wpisz tytuł lub wykonawcę">
+   <input id="onlineInput" placeholder="Wpisz tytuł lub wykonawcę" onkeydown="if(event.key==='Enter')onlineSearch()">
    <button onclick="onlineSearch()">Szukaj</button>
   </div>
   <div id="onlineResults" class="song-list" style="margin-top:12px"></div>
+  <details class="api-key-settings">
+   <summary>Ustaw klucz wyszukiwania YouTube</summary>
+   <div class="form-row">
+    <input id="youtubeApiKeyInput" type="password" autocomplete="off" spellcheck="false" aria-label="Klucz YouTube Data API" placeholder="Wklej ograniczony klucz API">
+    <button onclick="saveYouTubeApiKey()">Zapisz klucz</button>
+    <button class="secondary" onclick="clearYouTubeApiKey()">Usuń</button>
+   </div>
+   <p id="youtubeApiKeyStatus" class="api-key-status" role="status">Klucz jest przechowywany tylko w tej przeglądarce.</p>
+   <p class="api-key-status">Ogranicz go w Google Cloud do domeny aplikacji i tylko do YouTube Data API v3.</p>
+  </details>
  </section>
 
  <section class="panel" id="libraryPanel">
@@ -594,6 +635,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 "use strict";
 
 const STORAGE_KEY="mymusic";
+const YOUTUBE_API_KEY_KEY="mymusic-youtube-api-key";
 const DB_NAME="MyMusicFiles";
 const STORE_NAME="audio";
 const PLAYLISTS_KEY="mymusic-playlists";
@@ -1012,20 +1054,156 @@ async function addMP3(){
  }
 }
 
-/* Wyszukiwanie w YouTube otwiera oficjalne wyniki w nowej karcie. */
-function onlineSearch(){
- const input=document.getElementById("onlineInput");
- const query=input.value.trim();
+function showOnlineSearchMessage(message){
+ const results=document.getElementById("onlineResults");
+ results.innerHTML="";
+ const note=document.createElement("div");
+ note.className="empty";
+ note.setAttribute("role","status");
+ note.textContent=message;
+ results.appendChild(note);
+}
 
- if(!query){
-  alert("Wpisz tytuł lub wykonawcę.");
-  return;
+function updateYouTubeApiKeyStatus(){
+ const status=document.getElementById("youtubeApiKeyStatus");
+ if(!status)return;
+ let hasKey=false;
+ try{hasKey=Boolean(localStorage.getItem(YOUTUBE_API_KEY_KEY));}catch(error){}
+ status.textContent=hasKey
+  ?"Klucz jest zapisany lokalnie w tej przeglądarce."
+  :"Klucz jest przechowywany tylko w tej przeglądarce. Zapisz klucz, aby wyszukiwać.";
+}
+
+function saveYouTubeApiKey(){
+ const input=document.getElementById("youtubeApiKeyInput");
+ const key=input.value.trim();
+ if(!key){alert("Wklej klucz YouTube Data API.");return false;}
+ try{
+  localStorage.setItem(YOUTUBE_API_KEY_KEY,key);
+  input.value="";
+  updateYouTubeApiKeyStatus();
+  return true;
+ }catch(error){
+  document.getElementById("youtubeApiKeyStatus").textContent="Nie udało się zapisać klucza w tej przeglądarce.";
+  return false;
  }
+}
 
- const url="https://www.youtube.com/results?search_query="+
-  encodeURIComponent(query);
+function clearYouTubeApiKey(){
+ try{localStorage.removeItem(YOUTUBE_API_KEY_KEY);}catch(error){}
+ document.getElementById("youtubeApiKeyInput").value="";
+ updateYouTubeApiKeyStatus();
+ showOnlineSearchMessage("Klucz wyszukiwania został usunięty z tej przeglądarki.");
+}
 
- window.open(url,"_blank","noopener");
+function getYouTubeThumbnail(snippet){
+ const thumbnails=snippet?.thumbnails||{};
+ const candidate=thumbnails.medium?.url||thumbnails.default?.url||thumbnails.high?.url||"";
+ try{
+  const parsed=new URL(candidate);
+  return parsed.protocol==="https:"&&/(^|\.)ytimg\.com$/i.test(parsed.hostname)?parsed.href:"";
+ }catch(error){return "";}
+}
+
+function addYouTubeSearchResult(result){
+ const videoId=result?.id?.videoId;
+ if(typeof videoId!=="string"||!/^[\w-]{11}$/.test(videoId))return null;
+ const existing=songs.find(song=>song.type==="youtube"&&song.videoId===videoId);
+ if(existing)return existing;
+ const snippet=result.snippet||{};
+ const song={
+  id:makeId(),
+  title:snippet.title||"Utwór z YouTube",
+  artist:snippet.channelTitle||"Nieznany wykonawca",
+  type:"youtube",
+  videoId,
+  url:`https://www.youtube.com/watch?v=${videoId}`,
+  favorite:false,
+  added:Date.now()
+ };
+ const nextSongs=[song,...songs];
+ if(!saveSongs(nextSongs))return null;
+ songs=nextSongs;
+ renderSongs();
+ return song;
+}
+
+function renderOnlineResults(items){
+ const results=document.getElementById("onlineResults");
+ results.innerHTML="";
+ const videos=(items||[]).filter(item=>typeof item?.id?.videoId==="string"&&/^[\w-]{11}$/.test(item.id.videoId));
+ if(!videos.length){showOnlineSearchMessage("Nie znaleziono pasujących filmów.");return;}
+ videos.forEach(result=>{
+  const snippet=result.snippet||{};
+  const row=document.createElement("article");
+  row.className="online-result";
+  const thumbnailUrl=getYouTubeThumbnail(snippet);
+  if(thumbnailUrl){
+   const thumbnail=document.createElement("img");
+   thumbnail.src=thumbnailUrl;
+   thumbnail.alt="";
+   thumbnail.loading="lazy";
+   row.appendChild(thumbnail);
+  }
+  const info=document.createElement("div");
+  info.className="online-result-info";
+  const title=document.createElement("strong");
+  title.textContent=snippet.title||"Utwór z YouTube";
+  const channel=document.createElement("small");
+  channel.textContent=`YouTube · ${snippet.channelTitle||"Nieznany wykonawca"}`;
+  info.append(title,channel);
+  const actions=document.createElement("div");
+  actions.className="online-result-actions";
+  const play=document.createElement("button");
+  play.textContent="Odtwórz tutaj";
+  play.onclick=async()=>{
+   const song=addYouTubeSearchResult(result);
+   if(song)await playSong(song.id);
+  };
+  const add=document.createElement("button");
+  add.className="secondary";
+  const alreadyAdded=songs.some(song=>song.type==="youtube"&&song.videoId===result.id.videoId);
+  add.textContent=alreadyAdded?"W bibliotece":"Dodaj";
+  add.disabled=alreadyAdded;
+  add.onclick=()=>{
+   if(addYouTubeSearchResult(result)){add.textContent="Dodano";add.disabled=true;}
+  };
+  actions.append(play,add);
+  row.append(info,actions);
+  results.appendChild(row);
+ });
+}
+
+async function onlineSearch(){
+ const query=document.getElementById("onlineInput").value.trim();
+ if(!query){showOnlineSearchMessage("Wpisz tytuł lub wykonawcę.");return;}
+ let apiKey="";
+ try{apiKey=localStorage.getItem(YOUTUBE_API_KEY_KEY)||"";}catch(error){}
+ if(!apiKey){showOnlineSearchMessage("Najpierw zapisz ograniczony klucz YouTube Data API v3 poniżej.");return;}
+
+ showOnlineSearchMessage("Szukam utworów na YouTube…");
+ const params=new URLSearchParams({
+  part:"snippet",
+  type:"video",
+  maxResults:"10",
+  q:query.slice(0,200),
+  videoEmbeddable:"true"
+ });
+ try{
+  const response=await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`,{
+   headers:{"X-Goog-Api-Key":apiKey}
+  });
+  let data={};
+  try{data=await response.json();}catch(error){}
+  if(!response.ok){
+   const detail=data?.error?.message;
+   showOnlineSearchMessage(detail?`YouTube API: ${detail}`:"Nie udało się wyszukać utworów. Sprawdź klucz API, jego ograniczenia i połączenie.");
+   return;
+  }
+  renderOnlineResults(data.items||[]);
+ }catch(error){
+  showOnlineSearchMessage("Nie udało się połączyć z YouTube. Sprawdź internet i ograniczenia klucza API.");
+ }
 }
 
 function renderSongs(){
@@ -1712,6 +1890,7 @@ function updateConnectionStatus(){
 window.addEventListener("online",updateConnectionStatus);
 window.addEventListener("offline",updateConnectionStatus);
 updateConnectionStatus();
+updateYouTubeApiKeyStatus();
 
 try{
  const savedVolume=Number(localStorage.getItem("mymusic-volume"));
